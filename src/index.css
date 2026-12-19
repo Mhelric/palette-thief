@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens: the source of truth is design.md.
+ * Rule: every chrome color is a true neutral (R = G = B), so the only
+ * saturated color on screen comes from the user's image and its palette.
+ */
+@theme {
+  /* Reset Tailwind's palette so no tinted UI color can sneak in. */
+  --color-*: initial;
+
+  --color-bg: #161616;
+  --color-surface: #1f1f1f;
+  --color-surface-2: #2a2a2a;
+  --color-line: #333333;
+  --color-text: #ededed;
+  --color-text-dim: #9b9b9b;
+  --color-text-faint: #6b6b6b;
+  --color-focus: #ffffff;
+  --color-on-focus: #111111;
+  --color-danger: #c8605a; /* text and icons only, never a fill */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-sheet: 12px;
+
+  --ease-out-quick: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans text-[13px] leading-[1.45];
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
