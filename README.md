@@ -4,8 +4,10 @@ Drop in an illustration, painting or film still and get its color story: palette
 
 Everything runs on your device in a Web Worker. Nothing is uploaded.
 
-> **Status:** Milestone 6 done: Palette (with a harmony read on the painter's color wheel), Values and Temperature views, palette export and a share card. Installs as an app, works offline, has keyboard shortcuts (press `?`) and spring-based motion. The case study and launch come next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
+> **Status:** v1 shipped. Palette (with a harmony read on the painter's color wheel), Values and Temperature views, palette export and a share card. Installs as an app, works offline, has keyboard shortcuts (press `?`). Read the [case study](docs/case-study.md) or watch the [63-second demo](docs/demo.mp4). See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
 > Live: [palette-thief-tau.vercel.app](https://palette-thief-tau.vercel.app) · UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
+
+![Palette Thief's Studio: the image with color pins, the palette with shares, and the harmony read](docs/studio.webp)
 
 ## Stack
 
