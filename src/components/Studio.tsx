@@ -1,29 +1,68 @@
-import { useRef, useState } from 'react'
-import type { Studio as StudioApi } from '../app/useStudio.ts'
+import { useMemo, useRef, useState } from 'react'
 import { useCopy } from '../app/useCopy.ts'
+import type { Studio as StudioApi } from '../app/useStudio.ts'
+import { useStudy } from '../app/useStudy.ts'
+import { REGION } from '../engine/study.ts'
 import { shortName } from '../lib/format.ts'
+import { renderTemperature, renderValues } from '../lib/studyRender.ts'
 import { Button } from './Button.tsx'
-import { Canvas } from './Canvas.tsx'
+import { Canvas, PalettePins } from './Canvas.tsx'
 import { CheckIcon, CloseIcon, CopyIcon, ImageIcon } from './icons.tsx'
-import { Inspector } from './Inspector.tsx'
+import { PalettePanel } from './PalettePanel.tsx'
+import { SplitOverlay } from './SplitOverlay.tsx'
+import { Tabs, type TabItem } from './Tabs.tsx'
+import { TemperaturePanel, type TemperatureFocus } from './TemperaturePanel.tsx'
+import { ValuesPanel, type BandSetting } from './ValuesPanel.tsx'
+
+type View = 'palette' | 'values' | 'temperature'
+
+const VIEWS: TabItem<View>[] = [
+  { id: 'palette', label: 'Palette' },
+  { id: 'values', label: 'Values' },
+  { id: 'temperature', label: 'Temperature' },
+]
+
+const HINTS: Record<View, string> = {
+  palette: 'Hover a swatch to find it in the image. Click a swatch or pin to copy its HEX.',
+  values: 'Drag across the image to compare the original with its values. Squint test, without the squinting.',
+  temperature: 'Drag across the image to compare. Only the chosen temperature stays in color.',
+}
 
 /**
- * The Studio: artwork on the left, palette inspector on the right.
- * Below the "wide" breakpoint the inspector becomes a bottom sheet under the
- * artwork, and only the sheet scrolls, so the page itself never does.
+ * The Studio: artwork on the left, inspector on the right, with tabs for the
+ * Palette, Values and Temperature views. Below the "wide" breakpoint the
+ * inspector becomes a bottom sheet under the artwork, and only the sheet
+ * scrolls, so the page itself never does.
  */
 export function Studio({ studio }: { studio: StudioApi }) {
   const { state, openFile, close, setOptions, dismissError } = studio
   const image = state.image!
+  const [view, setView] = useState<View>('palette')
   const [active, setActive] = useState<number | null>(null)
+  const [bands, setBands] = useState<BandSetting>(3)
+  const [focus, setFocus] = useState<TemperatureFocus>(REGION.WARM)
+  const [split, setSplit] = useState({ values: 50, temperature: 50 })
   const { copied, copy } = useCopy()
   const input = useRef<HTMLInputElement>(null)
   const swatches = state.result?.swatches ?? null
   const allHex = swatches?.map((s) => s.hex).join('\n') ?? ''
 
+  const studyView = view !== 'palette'
+  const { study, loading, error: studyError } = useStudy(image.opened.id, state.options.ignoreBackground, studyView)
+
+  const valueRender = useMemo(
+    () => (study && view === 'values' ? renderValues(study.lightness, study.regions, bands || null) : null),
+    [study, view, bands],
+  )
+  const temperatureRgba = useMemo(
+    () => (study && view === 'temperature' ? renderTemperature(study.pixels, study.lightness, study.regions, focus) : null),
+    [study, view, focus],
+  )
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="flex h-12 shrink-0 items-center gap-[clamp(8px,1.5vw,20px)] border-b border-line bg-surface px-[clamp(12px,2vw,20px)]">
+      {/* On phones the tabs wrap onto a second header row. */}
+      <header className="flex shrink-0 flex-wrap items-center gap-x-[clamp(8px,1.5vw,20px)] gap-y-1.5 border-b border-line bg-surface px-[clamp(12px,2vw,20px)] py-1.5 sm:h-12 sm:flex-nowrap sm:py-0">
         <button
           type="button"
           onClick={close}
@@ -32,18 +71,27 @@ export function Studio({ studio }: { studio: StudioApi }) {
         >
           Palette Thief
         </button>
-        <span className="hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
-        <span className="hidden min-w-0 truncate text-text-dim sm:block" title={image.name}>
-          {state.opening ? `Opening ${state.openingName}…` : shortName(image.name)}
+        <span className="hidden h-5 w-px bg-line lg:block" aria-hidden="true" />
+        <span className="hidden min-w-0 truncate text-text-dim lg:block" title={image.name}>
+          {state.opening ? `Opening ${state.openingName}…` : shortName(image.name, 28)}
         </span>
         <span className="flex-1" />
+        <Tabs
+          tabs={VIEWS}
+          value={view}
+          onChange={setView}
+          label="Studio views"
+          idPrefix="studio"
+          className="order-last basis-full sm:order-none sm:basis-auto"
+        />
+        <span className="hidden flex-1 sm:block" />
         <Button onClick={() => void copy(allHex, '__all__')} disabled={!swatches} aria-label="Copy all HEX codes">
           {copied === '__all__' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-          <span className="hidden sm:inline">{copied === '__all__' ? 'Copied' : 'Copy all'}</span>
+          <span className="hidden md:inline">{copied === '__all__' ? 'Copied' : 'Copy all'}</span>
         </Button>
-        <Button variant="primary" onClick={() => input.current?.click()} disabled={state.opening}>
+        <Button variant="primary" onClick={() => input.current?.click()} disabled={state.opening} aria-label="Open a new image">
           <ImageIcon size={14} />
-          <span className="hidden sm:inline">New image</span>
+          <span className="hidden md:inline">New image</span>
         </Button>
         <input
           ref={input}
@@ -59,13 +107,42 @@ export function Studio({ studio }: { studio: StudioApi }) {
         />
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,1fr)_clamp(300px,27vw,400px)]">
+      <div
+        id="studio-panel"
+        role="tabpanel"
+        aria-labelledby={`studio-tab-${view}`}
+        className="flex min-h-0 flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,1fr)_clamp(300px,27vw,400px)]"
+      >
         <div className="min-h-[38%] flex-1 wide:min-h-0">
-          <Canvas image={image} swatches={swatches} active={active} onActive={setActive} onCopy={(hex) => void copy(hex)} />
+          <Canvas image={image} hint={HINTS[view]}>
+            {view === 'palette' && swatches && (
+              <PalettePins swatches={swatches} active={active} onActive={setActive} onCopy={(hex) => void copy(hex)} />
+            )}
+            {view === 'values' && study && valueRender && (
+              <SplitOverlay
+                rgba={valueRender.rgba}
+                width={study.width}
+                height={study.height}
+                split={split.values}
+                onSplit={(values) => setSplit((s) => ({ ...s, values }))}
+                label={bands ? 'notan view' : 'value view'}
+              />
+            )}
+            {view === 'temperature' && study && temperatureRgba && (
+              <SplitOverlay
+                rgba={temperatureRgba}
+                width={study.width}
+                height={study.height}
+                split={split.temperature}
+                onSplit={(temperature) => setSplit((s) => ({ ...s, temperature }))}
+                label="temperature map"
+              />
+            )}
+          </Canvas>
         </div>
 
         <aside
-          aria-label="Palette inspector"
+          aria-label="Inspector"
           className="scroll-quiet max-h-[58%] shrink-0 overflow-y-auto rounded-t-sheet border-t border-line bg-surface wide:max-h-none wide:rounded-none wide:border-t-0 wide:border-l"
         >
           {state.error && (
@@ -76,17 +153,42 @@ export function Studio({ studio }: { studio: StudioApi }) {
               </button>
             </p>
           )}
-          <Inspector
-            result={state.result}
-            options={state.options}
-            analyzing={state.analyzing}
-            active={active}
-            copied={copied}
-            analysisSize={{ width: image.opened.width, height: image.opened.height }}
-            onOptions={setOptions}
-            onActive={setActive}
-            onCopy={(hex) => void copy(hex)}
-          />
+          {view === 'palette' && (
+            <PalettePanel
+              result={state.result}
+              options={state.options}
+              analyzing={state.analyzing}
+              active={active}
+              copied={copied}
+              analysisSize={{ width: image.opened.width, height: image.opened.height }}
+              onOptions={setOptions}
+              onActive={setActive}
+              onCopy={(hex) => void copy(hex)}
+            />
+          )}
+          {view === 'values' && (
+            <ValuesPanel
+              study={study}
+              loading={loading}
+              error={studyError}
+              bands={bands}
+              bandShares={valueRender?.bandShares ?? []}
+              options={state.options}
+              onBands={setBands}
+              onOptions={setOptions}
+            />
+          )}
+          {view === 'temperature' && (
+            <TemperaturePanel
+              study={study}
+              loading={loading}
+              error={studyError}
+              focus={focus}
+              options={state.options}
+              onFocus={setFocus}
+              onOptions={setOptions}
+            />
+          )}
         </aside>
       </div>
     </div>

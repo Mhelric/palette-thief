@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react'
 import type { PaletteRun } from '../engine/api.ts'
 import { MAX_UI_COLORS, MIN_UI_COLORS, type StudioOptions } from '../app/useStudio.ts'
 import { lchLabel, percent } from '../lib/format.ts'
+import { BackgroundSwitch } from './BackgroundSwitch.tsx'
 import { CheckIcon, CopyIcon } from './icons.tsx'
 
 interface Props {
@@ -27,7 +28,7 @@ function moveFocus(e: KeyboardEvent<HTMLUListElement>) {
   e.preventDefault()
 }
 
-export function Inspector({ result, options, analyzing, active, copied, analysisSize, onOptions, onActive, onCopy }: Props) {
+export function PalettePanel({ result, options, analyzing, active, copied, analysisSize, onOptions, onActive, onCopy }: Props) {
   const swatches = result?.swatches ?? null
   const fill = ((options.colors - MIN_UI_COLORS) / (MAX_UI_COLORS - MIN_UI_COLORS)) * 100
 
@@ -74,34 +75,12 @@ export function Inspector({ result, options, analyzing, active, copied, analysis
           <span className="w-[2ch] text-right font-mono font-medium">{options.colors}</span>
         </label>
 
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-3">
-            <span aria-hidden="true">Ignore background</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={options.ignoreBackground}
-              aria-label="Ignore background"
-              onClick={() => onOptions({ ignoreBackground: !options.ignoreBackground })}
-              className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${options.ignoreBackground ? 'bg-focus' : 'bg-surface-2 ring-1 ring-line ring-inset'}`}
-            >
-              <span
-                className={`absolute top-0.5 size-3 rounded-full transition-[left] duration-150 ease-out-quick ${
-                  options.ignoreBackground ? 'left-[14px] bg-on-focus' : 'left-0.5 bg-text-dim'
-                }`}
-              />
-            </button>
-          </div>
-          <p className="text-[0.92em] text-text-faint">
-            {!result
-              ? ' '
-              : result.background.detected
-                ? `Skipped a flat backdrop (${percent(result.background.share)} of the image).`
-                : options.ignoreBackground
-                  ? 'No flat backdrop found, so every pixel counts.'
-                  : 'The backdrop is included in the palette.'}
-          </p>
-        </div>
+        <BackgroundSwitch
+          on={options.ignoreBackground}
+          onChange={(ignoreBackground) => onOptions({ ignoreBackground })}
+          background={result?.background ?? null}
+          scope="palette"
+        />
 
         <ul aria-label="Colors, largest first" onKeyDown={moveFocus} className="-mx-2 flex flex-col">
           {swatches

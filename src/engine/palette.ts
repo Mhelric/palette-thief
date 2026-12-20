@@ -63,7 +63,7 @@ const BACKGROUND_TOLERANCE_SQ = 0.035 ** 2
 /** Never drop so much backdrop that almost nothing is left to analyze. */
 const MIN_FOREGROUND = 0.02
 
-function toOklab(r: number, g: number, b: number, out: Float64Array, o: number): void {
+export function toOklab(r: number, g: number, b: number, out: Float64Array, o: number): void {
   const lr = SRGB_TO_LINEAR[r]
   const lg = SRGB_TO_LINEAR[g]
   const lb = SRGB_TO_LINEAR[b]
@@ -154,6 +154,41 @@ export function detectBackground(
   return { mask, color: ref }
 }
 
+/**
+ * Runs backdrop detection and keeps the result only when it is a real
+ * backdrop: big enough to matter, and leaving enough of the image to analyze.
+ */
+export function findBackdrop(
+  lab: Float64Array,
+  opaque: Uint8Array,
+  width: number,
+  height: number,
+  visible: number,
+): { mask: Uint8Array | null; info: BackgroundInfo } {
+  const none = { mask: null, info: { detected: false, share: 0, hex: null } }
+  if (visible === 0) return none
+  const { mask, color } = detectBackground(lab, opaque, width, height)
+  let removed = 0
+  for (let i = 0; i < mask.length; i++) removed += mask[i]
+  if (!color || removed / visible < BACKGROUND_MIN_AREA || (visible - removed) / visible < MIN_FOREGROUND) return none
+  return { mask, info: { detected: true, share: removed / visible, hex: rgbToHex(...oklabToRgb(color)) } }
+}
+
+/** Per-pixel OKLab (3 floats per pixel) and which pixels are visible. */
+export function toLabPixels(pixels: Uint8ClampedArray | Uint8Array, total: number) {
+  const lab = new Float64Array(total * 3)
+  const opaque = new Uint8Array(total)
+  let visible = 0
+  for (let i = 0; i < total; i++) {
+    const p = i * 4
+    if (pixels[p + 3] < ALPHA_CUTOFF) continue
+    opaque[i] = 1
+    visible++
+    toOklab(pixels[p], pixels[p + 1], pixels[p + 2], lab, i * 3)
+  }
+  return { lab, opaque, visible }
+}
+
 export function extractPalette(
   pixels: Uint8ClampedArray | Uint8Array,
   width: number,
@@ -167,31 +202,12 @@ export function extractPalette(
   if (pixels.length !== total * 4) throw new Error('pixels must hold 4 bytes (RGBA) per pixel')
 
   // Per-pixel OKLab, plus which pixels are visible at all.
-  const lab = new Float64Array(total * 3)
-  const opaque = new Uint8Array(total)
-  let visible = 0
-  for (let i = 0; i < total; i++) {
-    const p = i * 4
-    if (pixels[p + 3] < ALPHA_CUTOFF) continue
-    opaque[i] = 1
-    visible++
-    toOklab(pixels[p], pixels[p + 1], pixels[p + 2], lab, i * 3)
-  }
+  const { lab, opaque, visible } = toLabPixels(pixels, total)
 
   // Backdrop.
-  let skip: Uint8Array | null = null
-  const background: BackgroundInfo = { detected: false, share: 0, hex: null }
-  if (ignoreBackground && visible > 0) {
-    const { mask, color } = detectBackground(lab, opaque, width, height)
-    let removed = 0
-    for (let i = 0; i < total; i++) removed += mask[i]
-    if (color && removed / visible >= BACKGROUND_MIN_AREA && (visible - removed) / visible >= MIN_FOREGROUND) {
-      skip = mask
-      background.detected = true
-      background.share = removed / visible
-      background.hex = rgbToHex(...oklabToRgb(color))
-    }
-  }
+  const { mask: skip, info: background } = ignoreBackground
+    ? findBackdrop(lab, opaque, width, height, visible)
+    : { mask: null, info: { detected: false, share: 0, hex: null } as BackgroundInfo }
 
   // Bin pixels: exact mean OKLab per bin, count, and a random sample position.
   const rng = createRng(seed ^ 0x9e3779b9)
