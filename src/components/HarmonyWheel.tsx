@@ -83,6 +83,7 @@ export function HarmonyWheel({ harmony, swatches, active, onActive }: Props) {
             cy={pos.y}
             r={isActive ? radius + 2 : radius}
             fill={swatch.hex}
+            className="glide"
             stroke={isActive ? 'var(--color-focus)' : 'var(--color-bg)'}
             strokeWidth={isActive ? 2 : 1}
             onMouseEnter={() => onActive(p.index)}

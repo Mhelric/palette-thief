@@ -87,9 +87,8 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
       ref={dialog}
       onClose={onClose}
       aria-labelledby="export-title"
-      className="m-auto max-h-none w-[min(640px,calc(100vw-16px))] max-w-none overflow-hidden rounded-sheet border border-line bg-surface p-0 text-text backdrop:bg-[rgba(0,0,0,0.6)]"
+      className="sheet m-auto max-h-none w-[min(640px,calc(100vw-16px))] max-w-none overflow-hidden rounded-sheet border border-line bg-surface p-0 text-text"
     >
-      {open && (
         <div className="flex max-h-[calc(100dvh-16px)] flex-col">
           <div className="flex items-start justify-between gap-4 px-inset pt-inset">
             <div className="min-w-0">
@@ -100,7 +99,7 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
                 {swatches.length} colors from {image.name}
               </p>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="rounded-control p-1.5 text-text-dim hover:bg-surface-2 hover:text-text">
+            <button type="button" onClick={onClose} aria-label="Close" className="press rounded-control p-1.5 text-text-dim hover:bg-surface-2 hover:text-text">
               <CloseIcon size={16} />
             </button>
           </div>
@@ -149,7 +148,7 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
                     return (
                       <label
                         key={f.id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-control border px-3 py-[clamp(6px,1.2vh,10px)] transition-colors ${
+                        className={`press press-soft flex cursor-pointer items-start gap-3 rounded-control border px-3 py-[clamp(6px,1.2vh,10px)] ${
                           checked ? 'border-text-dim bg-surface-2' : 'border-line hover:bg-surface-2'
                         }`}
                       >
@@ -197,13 +196,13 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
                 onClick={() => void copy(allHex, '__all__')}
                 className="flex items-center gap-1.5 text-text-dim hover:text-text"
               >
-                {copied === '__all__' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                {copied === '__all__' ? <CheckIcon size={14} className="animate-pop" /> : <CopyIcon size={14} />}
                 {copied === '__all__' ? 'Copied' : 'Copy all HEX'}
               </button>
               <span className="flex-1" />
               {chosen.text && (
                 <Button onClick={() => void copy(chosen.text!(name, swatches), `__${format}__`)}>
-                  {copied === `__${format}__` ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                  {copied === `__${format}__` ? <CheckIcon size={14} className="animate-pop" /> : <CopyIcon size={14} />}
                   {copied === `__${format}__` ? 'Copied' : 'Copy'}
                 </Button>
               )}
@@ -213,7 +212,6 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
             </div>
           )}
         </div>
-      )}
     </dialog>
   )
 }
@@ -328,7 +326,7 @@ function ShareCard({ image, swatches, study, title, credit, fit, onTitle, onCred
               value={credit}
               onChange={(e) => onCredit(e.target.value)}
               maxLength={60}
-              placeholder="e.g. art by Meru, or the film and studio"
+              placeholder="The artist's name, or the film and studio"
               className="rounded-control border border-line bg-bg px-3 py-2 outline-none placeholder:text-text-faint focus-visible:border-text-dim"
             />
             <span className="text-[0.85em] text-text-faint">Credit the artist when the image isn't yours.</span>

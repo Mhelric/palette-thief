@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useCopy } from '../app/useCopy.ts'
-import type { Studio as StudioApi } from '../app/useStudio.ts'
+import { useShortcuts } from '../app/useShortcuts.ts'
+import { MAX_UI_COLORS, MIN_UI_COLORS, type Studio as StudioApi } from '../app/useStudio.ts'
 import { useStudy } from '../app/useStudy.ts'
 import { REGION } from '../engine/study.ts'
 import { shortName } from '../lib/format.ts'
@@ -8,6 +9,7 @@ import { renderTemperature, renderValues } from '../lib/studyRender.ts'
 import { Button } from './Button.tsx'
 import { Canvas, PalettePins } from './Canvas.tsx'
 import { ExportDialog } from './ExportDialog.tsx'
+import { ShortcutsDialog } from './ShortcutsDialog.tsx'
 import { CloseIcon, DownloadIcon, ImageIcon } from './icons.tsx'
 import { PalettePanel } from './PalettePanel.tsx'
 import { SplitOverlay } from './SplitOverlay.tsx'
@@ -47,6 +49,42 @@ export function Studio({ studio }: { studio: StudioApi }) {
   const input = useRef<HTMLInputElement>(null)
   const swatches = state.result?.swatches ?? null
   const [exporting, setExporting] = useState(false)
+  const [helping, setHelping] = useState(false)
+  // The toast keeps its last text while it fades out.
+  const [toastText, setToastText] = useState('')
+  const copyWithToast = async (text: string, key: string, label: string) => {
+    if (await copy(text, key)) setToastText(label)
+  }
+
+  useShortcuts((action) => {
+    switch (action) {
+      case 'view-palette':
+        return setView('palette')
+      case 'view-values':
+        return setView('values')
+      case 'view-temperature':
+        return setView('temperature')
+      case 'open':
+        return input.current?.click()
+      case 'export':
+        return swatches && setExporting(true)
+      case 'help':
+        return setHelping(true)
+      case 'background':
+        return setOptions({ ignoreBackground: !state.options.ignoreBackground })
+      case 'fewer':
+      case 'more': {
+        const colors = Math.min(MAX_UI_COLORS, Math.max(MIN_UI_COLORS, state.options.colors + (action === 'more' ? 1 : -1)))
+        return colors !== state.options.colors && setOptions({ colors })
+      }
+      case 'copy': {
+        const swatch = swatches?.[active ?? 0]
+        return swatch && void copyWithToast(swatch.hex, swatch.hex, `Copied ${swatch.hex}`)
+      }
+      case 'copy-all':
+        return swatches && void copyWithToast(swatches.map((s) => s.hex).join('\n'), '__all__', `Copied ${swatches.length} HEX codes`)
+    }
+  })
 
   const studyView = view !== 'palette'
   const { study, loading, error: studyError } = useStudy(image.opened.id, state.options.ignoreBackground, studyView || exporting)
@@ -100,6 +138,7 @@ export function Studio({ studio }: { studio: StudioApi }) {
           accept="image/*"
           className="sr-only"
           tabIndex={-1}
+          aria-hidden="true"
           onChange={(e) => {
             const file = e.target.files?.[0]
             if (file) void openFile(file, file.name)
@@ -117,7 +156,7 @@ export function Studio({ studio }: { studio: StudioApi }) {
         <div className="min-h-[38%] flex-1 wide:min-h-0">
           <Canvas image={image} hint={HINTS[view]}>
             {view === 'palette' && swatches && (
-              <PalettePins swatches={swatches} active={active} onActive={setActive} onCopy={(hex) => void copy(hex)} />
+              <PalettePins swatches={swatches} active={active} onActive={setActive} onCopy={(hex) => void copyWithToast(hex, hex, `Copied ${hex}`)} />
             )}
             {view === 'values' && study && valueRender && (
               <SplitOverlay
@@ -154,6 +193,8 @@ export function Studio({ studio }: { studio: StudioApi }) {
               </button>
             </p>
           )}
+          {/* Each view fades in when its tab is picked. */}
+          <div key={view} className="animate-fade">
           {view === 'palette' && (
             <PalettePanel
               result={state.result}
@@ -164,7 +205,7 @@ export function Studio({ studio }: { studio: StudioApi }) {
               analysisSize={{ width: image.opened.width, height: image.opened.height }}
               onOptions={setOptions}
               onActive={setActive}
-              onCopy={(hex) => void copy(hex)}
+              onCopy={(hex) => void copyWithToast(hex, hex, `Copied ${hex}`)}
             />
           )}
           {view === 'values' && (
@@ -190,8 +231,20 @@ export function Studio({ studio }: { studio: StudioApi }) {
               onOptions={setOptions}
             />
           )}
+          </div>
         </aside>
       </div>
+
+      {/* Copy feedback, so keyboard copies (C, Shift+C) are confirmed too. */}
+      <p
+        role="status"
+        data-show={copied !== null}
+        className="toast pointer-events-none fixed bottom-[clamp(12px,3vh,28px)] left-1/2 z-10 -translate-x-1/2 rounded-control border border-line bg-surface-2 px-3 py-1.5 font-mono shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]"
+      >
+        {toastText}
+      </p>
+
+      <ShortcutsDialog open={helping} onClose={() => setHelping(false)} />
 
       {swatches && (
         <ExportDialog

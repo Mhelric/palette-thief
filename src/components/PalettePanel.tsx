@@ -55,8 +55,8 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
         >
           {swatches?.map((s, i) => (
             <span
-              key={`${s.hex}-${i}`}
-              className={`min-w-[2px] transition-opacity ${active !== null && active !== i ? 'opacity-40' : ''}`}
+              key={i}
+              className={`glide min-w-[2px] ${active !== null && active !== i ? 'opacity-40' : ''}`}
               style={{ backgroundColor: s.hex, flexGrow: s.share, flexBasis: 0 }}
             />
           ))}
@@ -85,12 +85,12 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
           scope="palette"
         />
 
-        <ul aria-label="Colors, largest first" onKeyDown={moveFocus} className="-mx-2 flex flex-col">
+        <ul aria-label="Colors, largest first" onKeyDown={moveFocus} className="stagger -mx-2 flex flex-col">
           {swatches
             ? swatches.map((s, i) => {
                 const isCopied = copied === s.hex
                 return (
-                  <li key={`${s.hex}-${i}`}>
+                  <li key={i} style={{ '--i': i } as React.CSSProperties}>
                     <button
                       type="button"
                       data-row
@@ -100,18 +100,18 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
                       onFocus={() => onActive(i)}
                       onBlur={() => onActive(null)}
                       aria-label={`${s.hex}, ${percent(s.share)} of the image. Click to copy.`}
-                      className={`group grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 rounded-control px-2 py-[clamp(3px,0.7vh,6px)] text-left transition-colors ${
+                      className={`press press-soft group grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 rounded-control px-2 py-[clamp(3px,0.7vh,6px)] text-left ${
                         active === i ? 'bg-surface-2' : 'hover:bg-surface-2'
                       }`}
                     >
-                      <span className="size-[clamp(24px,4vh,32px)] shrink-0" style={{ backgroundColor: s.hex }} />
+                      <span className="glide size-[clamp(24px,4vh,32px)] shrink-0" style={{ backgroundColor: s.hex }} />
                       <span className="flex min-w-0 flex-col">
                         <span className="font-mono font-medium">{s.hex}</span>
                         <span className="truncate font-mono text-[0.85em] text-text-faint">{lchLabel(s.oklch)}</span>
                       </span>
                       <span className="font-mono text-[0.92em] text-text-dim">{isCopied ? 'Copied' : percent(s.share)}</span>
                       <span className={isCopied ? 'text-text' : 'text-text-faint group-hover:text-text-dim'}>
-                        {isCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                        {isCopied ? <CheckIcon size={14} className="animate-pop" /> : <CopyIcon size={14} />}
                       </span>
                     </button>
                   </li>

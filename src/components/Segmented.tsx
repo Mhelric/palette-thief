@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react'
+import { useIndicator } from '../app/useIndicator.ts'
 
 interface Props<T extends string | number> {
   options: { value: T; label: string }[]
@@ -10,6 +11,7 @@ interface Props<T extends string | number> {
 /** A row of mutually exclusive choices (a radio group). Arrow keys move the choice. */
 export function Segmented<T extends string | number>({ options, value, onChange, label }: Props<T>) {
   const group = useRef<HTMLDivElement>(null)
+  const pill = useIndicator(group, options.findIndex((o) => o.value === value))
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = options.findIndex((o) => o.value === value)
@@ -22,7 +24,8 @@ export function Segmented<T extends string | number>({ options, value, onChange,
   }
 
   return (
-    <div ref={group} role="radiogroup" aria-label={label} onKeyDown={onKey} className="flex rounded-control bg-bg p-0.5">
+    <div ref={group} role="radiogroup" aria-label={label} onKeyDown={onKey} className="relative flex rounded-control bg-bg p-0.5">
+      <span ref={pill} aria-hidden="true" className="indicator absolute top-0.5 bottom-0.5 left-0 rounded-[4px] bg-surface-2 opacity-0" />
       {options.map((o) => {
         const checked = o.value === value
         return (
@@ -32,10 +35,9 @@ export function Segmented<T extends string | number>({ options, value, onChange,
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
+            data-indicator-item
             onClick={() => onChange(o.value)}
-            className={`flex-1 rounded-[4px] px-2 py-[0.25em] transition-colors duration-150 ${
-              checked ? 'bg-surface-2 font-medium text-text' : 'text-text-dim hover:text-text'
-            }`}
+            className={`press relative flex-1 rounded-[4px] px-2 py-[0.25em] ${checked ? 'text-text' : 'text-text-dim hover:text-text'}`}
           >
             {o.label}
           </button>

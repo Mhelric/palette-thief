@@ -1,25 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import type { Swatch } from '../engine/palette.ts'
-import { getEngine } from '../engine/client.ts'
+import { useRef } from 'react'
+import { useShortcuts } from '../app/useShortcuts.ts'
 import { loadSample, SAMPLES, type Sample } from '../samples.ts'
 import { Button } from './Button.tsx'
 import { CloseIcon } from './icons.tsx'
 
 const REPO_URL = 'https://github.com/Mhelric/palette-thief'
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-
-/** Sample palettes are computed once per visit, then reused. */
-const samplePalettes = new Map<string, Promise<Swatch[]>>()
-function samplePalette(sample: Sample): Promise<Swatch[]> {
-  let p = samplePalettes.get(sample.id)
-  if (!p) {
-    p = loadSample(sample)
-      .then((blob) => getEngine().analyzeImage(blob, { colors: 6 }))
-      .then((r) => r.swatches)
-    samplePalettes.set(sample.id, p)
-  }
-  return p
-}
 
 interface Props {
   onFile: (file: Blob, name: string, credit?: string) => void
@@ -32,10 +18,11 @@ interface Props {
 
 export function StartScreen({ onFile, opening, openingName, error, onError, onDismissError }: Props) {
   const input = useRef<HTMLInputElement>(null)
+  useShortcuts((action) => action === 'open' && !opening && input.current?.click())
 
   const openSample = async (sample: Sample) => {
     try {
-      onFile(await loadSample(sample), sample.title, `${sample.caption} · art by Meru`)
+      onFile(await loadSample(sample), sample.title, sample.credit ?? sample.caption)
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err))
     }
@@ -87,6 +74,7 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
                   accept="image/*"
                   className="sr-only"
                   tabIndex={-1}
+                  aria-hidden="true"
                   onChange={(e) => {
                     const file = e.target.files?.[0]
                     if (file) onFile(file, file.name)
@@ -113,9 +101,9 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
             <div className="flex flex-col gap-[calc(var(--spacing-stack)*0.66)]">
               <p>
                 <span className="font-medium">Or try a sample</span>
-                <span className="text-text-faint"> · artwork by Meru</span>
+                <span className="text-text-faint"> · by other artists</span>
               </p>
-              <ul className="grid grid-cols-3 gap-[clamp(8px,1.2vw,16px)]">
+              <ul className="stagger grid grid-cols-4 gap-[clamp(6px,1vw,14px)]">
                 {SAMPLES.map((s) => (
                   <li key={s.id}>
                     <SampleCard sample={s} disabled={opening} onOpen={() => void openSample(s)} />
@@ -147,32 +135,26 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
 }
 
 function SampleCard({ sample, onOpen, disabled }: { sample: Sample; onOpen: () => void; disabled: boolean }) {
-  const [swatches, setSwatches] = useState<Swatch[] | null>(null)
-  useEffect(() => {
-    let live = true
-    samplePalette(sample)
-      .then((s) => live && setSwatches(s))
-      .catch(() => live && setSwatches([]))
-    return () => {
-      live = false
-    }
-  }, [sample])
-
   return (
     <button
       type="button"
       onClick={onOpen}
       disabled={disabled}
-      className="group flex w-full flex-col overflow-hidden rounded-panel border border-line bg-surface text-left transition-colors hover:border-text-faint disabled:cursor-wait wide:w-[clamp(104px,12.5vw,200px)]"
+      className="lift group flex w-full flex-col overflow-hidden rounded-panel border border-line bg-surface text-left hover:border-text-faint disabled:cursor-wait wide:w-[clamp(92px,10.5vw,180px)]"
     >
       <img
-        src={sample.src}
+        src={sample.thumb}
         alt=""
+        width={180}
+        height={260}
+        decoding="async"
         draggable={false}
-        className="h-[clamp(56px,min(14vh,24vw),150px)] w-full object-cover wide:h-[clamp(84px,24vh,260px)]"
+        className="h-[clamp(56px,min(14vh,24vw),150px)] w-full object-cover object-top wide:h-[clamp(84px,24vh,260px)]"
       />
       <span className="flex h-[clamp(6px,1.1vh,10px)] w-full" aria-hidden="true">
-        {swatches?.map((s) => <span key={s.hex} style={{ backgroundColor: s.hex, flexGrow: s.share, flexBasis: 0 }} />)}
+        {sample.strip.map(([hex, share], i) => (
+          <span key={i} style={{ backgroundColor: hex, flexGrow: share, flexBasis: 0 }} />
+        ))}
       </span>
       <span className="flex flex-col px-[clamp(8px,1vw,12px)] py-[clamp(6px,1.2vh,12px)]">
         <span className="truncate font-medium">{sample.title}</span>

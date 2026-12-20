@@ -49,7 +49,13 @@ export function Canvas({ image, hint, children }: { image: LoadedImage; hint: st
           </div>
         </div>
       </div>
-      <p className="hidden h-9 shrink-0 items-center px-5 text-text-faint roomy:flex">{hint}</p>
+      <p className="hidden h-9 shrink-0 items-center gap-1 truncate px-5 text-text-faint roomy:flex">
+        {hint}
+        <span className="hidden [@media(hover:hover)]:inline">
+          {' '}
+          Press <kbd className="font-mono text-text-dim">?</kbd> for shortcuts.
+        </span>
+      </p>
     </div>
   )
 }
@@ -70,7 +76,7 @@ export function PalettePins({ swatches, active, onActive, onCopy }: PinsProps) {
         const isActive = i === active
         return (
           <button
-            key={`${s.hex}-${i}`}
+            key={i}
             type="button"
             // Mouse shortcut only: the swatch list offers the same actions to keyboards and screen readers.
             tabIndex={-1}
@@ -79,7 +85,7 @@ export function PalettePins({ swatches, active, onActive, onCopy }: PinsProps) {
             onMouseEnter={() => onActive(i)}
             onMouseLeave={() => onActive(null)}
             onClick={() => onCopy(s.hex)}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-focus shadow-[0_1px_4px_rgba(0,0,0,0.5)] transition-[width,height] duration-150 ease-out-quick ${
+            className={`glide absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-focus shadow-[0_1px_4px_rgba(0,0,0,0.5)] ${
               isActive ? 'z-10 size-[26px] border-[3px]' : 'size-[18px] border-2'
             }`}
             style={{ left: `${s.position.x * 100}%`, top: `${s.position.y * 100}%`, backgroundColor: s.hex }}
@@ -88,8 +94,9 @@ export function PalettePins({ swatches, active, onActive, onCopy }: PinsProps) {
       })}
       {activeSwatch && (
         <div
+          key={active}
           role="presentation"
-          className="pointer-events-none absolute z-20 flex items-center gap-2 rounded-control border border-line bg-surface px-2.5 py-1.5 whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+          className="pointer-events-none absolute z-20 flex animate-fade items-center gap-2 rounded-control border border-line bg-surface px-2.5 py-1.5 whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
           style={{
             top: `${activeSwatch.position.y * 100}%`,
             ...(activeSwatch.position.x > 0.6

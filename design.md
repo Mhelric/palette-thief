@@ -18,8 +18,8 @@ Read this before designing or styling any screen. These rules decide what the UI
 | `surface-2` | `#2A2A2A` | Inputs, hover |
 | `line` | `#333333` | Hairline borders (1px) |
 | `text` | `#EDEDED` | Primary text |
-| `text-dim` | `#9B9B9B` | Secondary text |
-| `text-faint` | `#6B6B6B` | Hints, disabled |
+| `text-dim` | `#B0B0B0` | Secondary text |
+| `text-faint` | `#939393` | Hints and footnotes. The lowest gray that still meets WCAG AA (4.5:1) on every surface |
 | `focus` | `#FFFFFF` | Focus ring / selected outline |
 
 A light theme can come later under the same neutral rule: `#F2F2F2`, not a warm "paper" white.
@@ -33,7 +33,14 @@ A light theme can come later under the same neutral rule: `#F2F2F2`, not a warm 
 ## Shape and motion
 - Corner radius: 6px on controls, 10px on panels, **0px on swatches** (swatches are paint chips, and rounding them distorts edge contrast).
 - 1px hairlines instead of shadows. One soft shadow is allowed on floating sheets (export, share).
-- Motion is short and functional: 120–180ms ease-out on panel and tab changes. No bouncing, no parallax, no animated gradients.
+- Motion is physical but quiet (added in Milestone 6):
+  - **Springs, not curves.** Two springs, simulated (mass 1) and sampled into CSS `linear()` easings in `src/index.css`: `--ease-spring` (stiffness 170, damping 20, ~690ms) for things that travel, `--ease-spring-quick` (420/34, ~470ms) for press release and small pops. Overshoot stays under 3%: things settle, they never bounce.
+  - **Tactile press** (`.press`): controls sink to 96% in 80ms and spring back on release. List rows and option rows sink less (`.press-soft`). Sample cards lift 3px on hover (`.lift`).
+  - **Continuity:** the tab and segment pill slides between choices; the switch thumb glides and stretches while pressed; palette chips, the proportion bar, pins and wheel dots glide to their new place and color when the palette changes instead of jumping.
+  - **Entrances:** dialogs rise and settle in, then drop away fast; toasts slide up; lists stagger in by 36ms per row; tab content fades.
+  - Copy gives a check that pops in, a toast, and an 8ms vibration on phones that support it.
+  - `prefers-reduced-motion` turns all of it off, including press and lift transforms.
+  - Still banned: parallax, animated gradients, looping or attention-seeking motion, anything over ~700ms.
 
 ## Familiar layouts to follow
 - **Workspace:** the editor shell artists already know from Photoshop, Clip Studio, Figma and Photopea. Top bar, a big canvas in the middle, an inspector panel on the right.
@@ -61,5 +68,5 @@ Every screen must fit the display it's on and adapt automatically, from a phone 
 - Stat banners ("10k palettes extracted!")
 - Tiny ALL-CAPS labels
 - Icon boxes (grids of icon + title + blurb cards)
-- Bouncing or springy animations
+- Bouncy animations (visible overshoot or wobble). Springs are fine when they settle without a bounce; see Shape and motion.
 - **Project-specific:** colored UI accents (see the one rule above), rounded swatches, drop shadows on swatches, confetti or celebration effects on export

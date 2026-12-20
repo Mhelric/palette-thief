@@ -22,11 +22,12 @@ export function BackgroundSwitch({ on, onChange, background, scope }: Props) {
           aria-checked={on}
           aria-label="Ignore background"
           onClick={() => onChange(!on)}
-          className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${on ? 'bg-focus' : 'bg-surface-2 ring-1 ring-line ring-inset'}`}
+          className={`group relative h-4 w-7 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-focus' : 'bg-surface-2 ring-1 ring-line ring-inset'}`}
         >
+          {/* The thumb glides on a spring and stretches toward its next side while pressed. */}
           <span
-            className={`absolute top-0.5 size-3 rounded-full transition-[left] duration-150 ease-out-quick ${
-              on ? 'left-[14px] bg-on-focus' : 'left-0.5 bg-text-dim'
+            className={`switch-thumb absolute top-0.5 left-0.5 h-3 w-3 rounded-full group-active:w-[15px] ${
+              on ? 'translate-x-[12px] bg-on-focus group-active:translate-x-[9px]' : 'bg-text-dim'
             }`}
           />
         </button>
