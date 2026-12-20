@@ -45,7 +45,7 @@ A light theme can come later under the same neutral rule: `#F2F2F2`, not a warm 
 Every screen must fit the display it's on and adapt automatically, from a phone to a 4K monitor, including **short** screens. A laptop with Windows display scaling at 150% leaves only about 600px of height.
 
 - The app fills exactly one viewport (`100dvh`). The page itself never scrolls on desktop or tablet. If something has to scroll, it's a panel (the inspector, a list), not the page.
-- Type and spacing use the fluid tokens in `src/index.css` (`text-hero`, `text-lede`, `text-ui`, `gutter`, `block`, `stack`, `inset`, `row`). Each scales with **both** width and height via `clamp()` + `min(vw, vh)`. Avoid fixed pixel sizes for anything large.
+- Type and spacing use the fluid tokens in `src/index.css` (`text-hero`, `text-lede`, `text-ui`, `gutter`, `page`, `stack`, `inset`, `row`). Each scales with **both** width and height via `clamp()` + `min(vw, vh)`. Avoid fixed pixel sizes for anything large.
 - The canvas image always fits inside the canvas area (contain, never crop), at any window size.
 - Breakpoints for the Studio: at 1024px wide and up, canvas + inspector side by side. Below that, the inspector becomes a bottom sheet over the canvas. On phones in portrait, image on top and panel below, with the panel scrolling.
 - Before any UI change is called done, check it at: phone (375×812), tablet (768×1024), short laptop (1240×600), standard laptop (1440×900) and large desktop (1920×1080 or bigger).

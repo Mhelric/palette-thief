@@ -55,7 +55,7 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
         <section
           aria-label="Drop an image anywhere"
           aria-busy={opening}
-          className={`flex min-h-full flex-1 flex-col rounded-panel border border-dashed border-line px-gutter py-block transition-opacity ${opening ? 'opacity-60' : ''}`}
+          className={`flex min-h-full flex-1 flex-col rounded-panel border border-dashed border-line px-gutter py-page transition-opacity ${opening ? 'opacity-60' : ''}`}
         >
           <div className="my-auto grid items-center gap-x-[clamp(24px,5vw,96px)] gap-y-stack wide:grid-cols-[minmax(0,1fr)_minmax(0,auto)]">
             <div className="flex flex-col gap-stack">

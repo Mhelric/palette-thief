@@ -89,10 +89,10 @@ export function SplitOverlay({ rgba, width, height, split, onSplit, label }: Pro
           </svg>
         </span>
       </div>
-      <span className="pointer-events-none absolute top-2 left-2 rounded-control bg-bg/80 px-2 py-0.5 text-text-dim" style={{ opacity: split > 12 ? 1 : 0 }}>
+      <span className="pointer-events-none absolute top-2 left-2 max-w-[calc(50%-12px)] truncate rounded-control bg-bg/80 px-2 py-0.5 text-[0.85em] text-text-dim" style={{ opacity: split > 12 ? 1 : 0 }}>
         Original
       </span>
-      <span className="pointer-events-none absolute top-2 right-2 rounded-control bg-bg/80 px-2 py-0.5 text-text-dim" style={{ opacity: split < 88 ? 1 : 0 }}>
+      <span className="pointer-events-none absolute top-2 right-2 max-w-[calc(50%-12px)] truncate rounded-control bg-bg/80 px-2 py-0.5 text-[0.85em] text-text-dim" style={{ opacity: split < 88 ? 1 : 0 }}>
         {label.charAt(0).toUpperCase() + label.slice(1)}
       </span>
     </div>

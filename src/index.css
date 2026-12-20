@@ -45,7 +45,7 @@
   --text-ui--line-height: 1.45;
 
   --spacing-gutter: clamp(20px, 6vw, 128px); /* page side padding */
-  --spacing-block: clamp(12px, 5vh, 64px); /* page top/bottom padding */
+  --spacing-page: clamp(12px, 5vh, 64px); /* page top/bottom padding. Not "block": that would hijack the inline-block utility. */
   --spacing-stack: clamp(8px, 3vh, 32px); /* gap between page sections */
   --spacing-inset: clamp(8px, 2vh, 20px); /* padding inside panels */
   --spacing-row: clamp(4px, 1vh, 10px); /* gap between rows in a list */
