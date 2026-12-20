@@ -5,7 +5,7 @@ Drop in an illustration, painting or film still and get its color story: palette
 Everything runs on your device in a Web Worker. Nothing is uploaded.
 
 > **Status:** Milestone 0 (foundation). See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
-> UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
+> Live: [palette-thief-tau.vercel.app](https://palette-thief-tau.vercel.app) · UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
 
 ## Stack
 
