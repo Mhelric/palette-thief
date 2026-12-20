@@ -4,7 +4,7 @@ Drop in an illustration, painting or film still and get its color story: palette
 
 Everything runs on your device in a Web Worker. Nothing is uploaded.
 
-> **Status:** Milestone 1 (color engine) done; Milestone 2 (Studio) next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
+> **Status:** Milestone 2 done: open an image (choose, drop or paste) and get its palette with pins, shares and one-click copy. Values and export come next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
 > Live: [palette-thief-tau.vercel.app](https://palette-thief-tau.vercel.app) · UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
 
 ## Stack
@@ -33,8 +33,11 @@ src/
     api.ts             What the worker exposes
     analyzer.worker.ts Worker entry
     client.ts          Main-thread handle to the worker
+  app/                 State hooks: useStudio, useImageInput (drop/paste), useCopy
+  components/          StartScreen, Studio, Canvas (image + pins), Inspector (palette panel)
+  lib/                 Small helpers: formatting, clipboard
   samples.ts           Built-in sample images (public/samples)
-  App.tsx              App shell
+  App.tsx              Switches between Start and Studio
   index.css            Design tokens (neutral-only, see design.md)
 ```
 

@@ -75,3 +75,77 @@
     }
   }
 }
+
+/*
+ * "wide": room for two columns (canvas + inspector, intro + samples).
+ * True on laptops and up, and on phones/tablets held sideways.
+ */
+@custom-variant wide {
+  @media (min-width: 1024px) {
+    @slot;
+  }
+  @media (min-width: 640px) and (orientation: landscape) {
+    @slot;
+  }
+}
+/* "roomy": tall enough for secondary content like hints and the how-it-works row. */
+@custom-variant roomy (@media (min-height: 720px) and (min-width: 768px));
+
+@layer components {
+  /* Range slider: neutral track, white thumb, filled part in text-dim. */
+  .range {
+    --fill: 50%;
+    appearance: none;
+    height: 16px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--color-text-dim) var(--fill),
+      var(--color-line) var(--fill)
+    );
+  }
+  .range::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-line);
+  }
+  .range::-moz-range-progress {
+    height: 2px;
+    background: var(--color-text-dim);
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--color-focus);
+  }
+  .range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-focus);
+  }
+  .range:focus-visible {
+    outline: none;
+  }
+  .range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-focus);
+  }
+  .range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-focus);
+  }
+
+  /* Thin, quiet scrollbars for panels that scroll. */
+  .scroll-quiet {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+}
