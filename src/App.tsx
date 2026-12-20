@@ -21,21 +21,26 @@ export default function App() {
   }, [])
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <header className="flex h-12 items-center gap-6 border-b border-line bg-surface px-5">
+    // The app fills exactly one viewport (dvh tracks mobile browser bars).
+    // If a screen is too short even for the fluid sizes, only <main> scrolls.
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="flex h-12 shrink-0 items-center gap-6 border-b border-line bg-surface px-[clamp(16px,2vw,20px)]">
         <span className="font-display text-[21px] leading-6">Palette Thief</span>
       </header>
 
-      <main className="flex flex-1 flex-col justify-center gap-6 px-[72px] py-16">
-        <h1 className="font-display text-[clamp(48px,6vw,76px)] leading-[1.03] tracking-[-0.01em]">
-          Steal the palette
-          <br />
-          from any picture.
-        </h1>
-        <p className="max-w-[500px] text-base leading-[25px] text-text-dim">
-          Foundation build. The engine, tokens and fonts are wired up; the studio comes next.
-        </p>
-        <EngineCheck check={check} />
+      <main className="flex min-h-0 flex-1 flex-col gap-stack overflow-y-auto px-gutter py-block">
+        {/* my-auto centers vertically when there is room, but never clips the top when there is not */}
+        <div className="my-auto flex flex-col gap-stack">
+          <h1 className="font-display text-hero tracking-[-0.01em]">
+            Steal the palette
+            <br />
+            from any picture.
+          </h1>
+          <p className="max-w-[34em] text-lede text-text-dim">
+            Foundation build. The engine, tokens and fonts are wired up; the studio comes next.
+          </p>
+          <EngineCheck check={check} />
+        </div>
       </main>
     </div>
   )
@@ -54,16 +59,16 @@ function EngineCheck({ check }: { check: Check }) {
       : []
 
   return (
-    <section aria-live="polite" className="w-full max-w-[420px] rounded-panel border border-line bg-surface p-4">
-      <h2 className="mb-3 text-[13px] font-semibold">System check</h2>
+    <section aria-live="polite" className="w-full max-w-[32em] rounded-panel border border-line bg-surface p-inset">
+      <h2 className="mb-row font-semibold">System check</h2>
       {check.state === 'loading' && <p className="text-text-dim">Starting the engine…</p>}
       {check.state === 'error' && <p className="text-danger">Engine failed to start: {check.message}</p>}
       {check.state === 'ready' && (
-        <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2">
+        <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-row">
           {rows.map(([label, value, ok]) => (
             <div key={label} className="contents">
               <dt className="text-text-dim">{label}</dt>
-              <dd className={`font-mono text-xs ${ok ? 'text-text' : 'text-danger'}`}>{value}</dd>
+              <dd className={`text-right font-mono text-[0.92em] ${ok ? 'text-text' : 'text-danger'}`}>{value}</dd>
             </div>
           ))}
         </dl>
