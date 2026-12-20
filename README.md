@@ -4,7 +4,7 @@ Drop in an illustration, painting or film still and get its color story: palette
 
 Everything runs on your device in a Web Worker. Nothing is uploaded.
 
-> **Status:** Milestone 0 (foundation). See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
+> **Status:** Milestone 1 (color engine) done; Milestone 2 (Studio) next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
 > Live: [palette-thief-tau.vercel.app](https://palette-thief-tau.vercel.app) · UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
 
 ## Stack
@@ -26,12 +26,25 @@ React 19 · TypeScript · Vite · Tailwind CSS 4 · Comlink (Web Worker RPC) · 
 ```
 src/
   engine/              Color analysis, runs in a Web Worker
-    api.ts             Engine functions (pure, unit-tested)
-    analyzer.worker.ts Exposes the api inside the worker
+    color.ts           sRGB <-> OKLab/OKLCH conversions
+    kmeans.ts          Seeded, weighted k-means++
+    palette.ts         Backdrop detection + palette extraction (pure)
+    decode.ts          Decode and downscale with createImageBitmap + OffscreenCanvas
+    api.ts             What the worker exposes
+    analyzer.worker.ts Worker entry
     client.ts          Main-thread handle to the worker
+  samples.ts           Built-in sample images (public/samples)
   App.tsx              App shell
   index.css            Design tokens (neutral-only, see design.md)
 ```
+
+## How the palette is found
+
+1. The image is decoded and downscaled to 512px on the long side, in the worker.
+2. A flat backdrop is detected: the dominant border color, flood-filled in from the edges. Only areas connected to the edges are dropped, so a white shirt on a white page stays in the palette.
+3. Pixels are binned (32 levels per channel) and each bin keeps its exact mean color in OKLab.
+4. Weighted k-means++ (seeded, so results repeat) clusters the bins into the requested number of colors.
+5. Each color gets its share of the image and a position where it typically appears.
 
 ## Design rule
 
