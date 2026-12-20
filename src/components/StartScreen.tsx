@@ -22,7 +22,7 @@ function samplePalette(sample: Sample): Promise<Swatch[]> {
 }
 
 interface Props {
-  onFile: (file: Blob, name: string) => void
+  onFile: (file: Blob, name: string, credit?: string) => void
   opening: boolean
   openingName: string | null
   error: string | null
@@ -35,7 +35,7 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
 
   const openSample = async (sample: Sample) => {
     try {
-      onFile(await loadSample(sample), sample.title)
+      onFile(await loadSample(sample), sample.title, `${sample.caption} · art by Meru`)
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err))
     }

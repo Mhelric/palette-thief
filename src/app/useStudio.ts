@@ -8,6 +8,8 @@ export const DEFAULT_COLORS = 8
 
 export interface LoadedImage {
   name: string
+  /** Who made it, when known (the built-in samples); prefills the share card credit. */
+  credit?: string
   url: string
   opened: OpenedImage
 }
@@ -58,7 +60,7 @@ export function useStudio() {
   const paletteRequest = useRef(0)
   const current = useRef<LoadedImage | null>(null)
 
-  const openFile = useCallback(async (blob: Blob, name: string) => {
+  const openFile = useCallback(async (blob: Blob, name: string, credit?: string) => {
     if (blob.type && !blob.type.startsWith('image/')) {
       setState((s) => ({ ...s, error: `"${name}" isn't an image. Try a JPG, PNG, WebP or AVIF.` }))
       return
@@ -69,7 +71,7 @@ export function useStudio() {
       const opened = await getEngine().openImage(blob)
       if (request !== openRequest.current) return
       const previous = current.current
-      const image: LoadedImage = { name, url: URL.createObjectURL(blob), opened }
+      const image: LoadedImage = { name, credit, url: URL.createObjectURL(blob), opened }
       current.current = image
       setState((s) => ({ ...s, image, opening: false, openingName: null, result: null }))
       if (previous) {

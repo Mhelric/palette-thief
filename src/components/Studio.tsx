@@ -7,7 +7,8 @@ import { shortName } from '../lib/format.ts'
 import { renderTemperature, renderValues } from '../lib/studyRender.ts'
 import { Button } from './Button.tsx'
 import { Canvas, PalettePins } from './Canvas.tsx'
-import { CheckIcon, CloseIcon, CopyIcon, ImageIcon } from './icons.tsx'
+import { ExportDialog } from './ExportDialog.tsx'
+import { CloseIcon, DownloadIcon, ImageIcon } from './icons.tsx'
 import { PalettePanel } from './PalettePanel.tsx'
 import { SplitOverlay } from './SplitOverlay.tsx'
 import { Tabs, type TabItem } from './Tabs.tsx'
@@ -45,10 +46,10 @@ export function Studio({ studio }: { studio: StudioApi }) {
   const { copied, copy } = useCopy()
   const input = useRef<HTMLInputElement>(null)
   const swatches = state.result?.swatches ?? null
-  const allHex = swatches?.map((s) => s.hex).join('\n') ?? ''
+  const [exporting, setExporting] = useState(false)
 
   const studyView = view !== 'palette'
-  const { study, loading, error: studyError } = useStudy(image.opened.id, state.options.ignoreBackground, studyView)
+  const { study, loading, error: studyError } = useStudy(image.opened.id, state.options.ignoreBackground, studyView || exporting)
 
   const valueRender = useMemo(
     () => (study && view === 'values' ? renderValues(study.lightness, study.regions, bands || null) : null),
@@ -85,13 +86,13 @@ export function Studio({ studio }: { studio: StudioApi }) {
           className="order-last basis-full sm:order-none sm:basis-auto"
         />
         <span className="hidden flex-1 sm:block" />
-        <Button onClick={() => void copy(allHex, '__all__')} disabled={!swatches} aria-label="Copy all HEX codes">
-          {copied === '__all__' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-          <span className="hidden md:inline">{copied === '__all__' ? 'Copied' : 'Copy all'}</span>
-        </Button>
-        <Button variant="primary" onClick={() => input.current?.click()} disabled={state.opening} aria-label="Open a new image">
+        <Button onClick={() => input.current?.click()} disabled={state.opening} aria-label="Open a new image">
           <ImageIcon size={14} />
           <span className="hidden md:inline">New image</span>
+        </Button>
+        <Button variant="primary" onClick={() => setExporting(true)} disabled={!swatches} aria-label="Export the palette">
+          <DownloadIcon size={14} />
+          <span className="hidden md:inline">Export</span>
         </Button>
         <input
           ref={input}
@@ -191,6 +192,17 @@ export function Studio({ studio }: { studio: StudioApi }) {
           )}
         </aside>
       </div>
+
+      {swatches && (
+        <ExportDialog
+          key={image.url}
+          open={exporting}
+          onClose={() => setExporting(false)}
+          image={image}
+          swatches={swatches}
+          study={study}
+        />
+      )}
     </div>
   )
 }

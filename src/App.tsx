@@ -18,7 +18,7 @@ export default function App() {
         <Studio studio={studio} />
       ) : (
         <StartScreen
-          onFile={(file, name) => void studio.openFile(file, name)}
+          onFile={(file, name, credit) => void studio.openFile(file, name, credit)}
           opening={state.opening}
           openingName={state.openingName}
           error={state.error}

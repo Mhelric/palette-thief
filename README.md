@@ -1,10 +1,10 @@
 # Palette Thief
 
-Drop in an illustration, painting or film still and get its color story: palette, values, warm/cool balance and harmony. Export the palette to Procreate, Adobe, GIMP/Krita or CSS.
+Drop in an illustration, painting or film still and get its color story: palette, values, warm/cool balance and harmony. Export the palette to Procreate, Adobe, GIMP/Krita, CSS or Tailwind, or as a share card.
 
 Everything runs on your device in a Web Worker. Nothing is uploaded.
 
-> **Status:** Milestone 4 done: Palette (with a harmony read on the painter's color wheel), Values and Temperature views. Export comes next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
+> **Status:** Milestone 5 done: Palette (with a harmony read on the painter's color wheel), Values and Temperature views, plus palette export and a 1080×1350 share card. PWA and polish come next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
 > Live: [palette-thief-tau.vercel.app](https://palette-thief-tau.vercel.app) · UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
 
 ## Stack
@@ -35,8 +35,12 @@ src/
     api.ts             What the worker exposes
     analyzer.worker.ts Worker entry
     client.ts          Main-thread handle to the worker
+  export/              Palette files and images
+    formats.ts         Procreate .swatches, Adobe .ase, GIMP .gpl, CSS, Tailwind (pure, tested by parsing the output)
+    zip.ts             Minimal stored-ZIP writer with CRC-32
+    draw.ts            Palette strip PNG and share card on canvas
   app/                 State hooks: useStudio, useStudy, useImageInput (drop/paste), useCopy
-  components/          StartScreen, Studio, Canvas, SplitOverlay, Palette/Values/Temperature panels
+  components/          StartScreen, Studio, Canvas, SplitOverlay, Palette/Values/Temperature panels, ExportDialog
   lib/                 Helpers: formatting, clipboard, study rendering, plain-language verdicts
   samples.ts           Built-in sample images (public/samples)
   App.tsx              Switches between Start and Studio
