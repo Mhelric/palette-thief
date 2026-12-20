@@ -4,7 +4,7 @@ Drop in an illustration, painting or film still and get its color story: palette
 
 Everything runs on your device in a Web Worker. Nothing is uploaded.
 
-> **Status:** Milestone 3 done: Palette, Values (grayscale, notan bands, histogram, compare slider) and Temperature (warm/cool/neutral map and balance) views. Harmony comes next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
+> **Status:** Milestone 4 done: Palette (with a harmony read on the painter's color wheel), Values and Temperature views. Export comes next. See [PLAN.md](PLAN.md) for scope and milestones and [design.md](design.md) for the design rules.
 > Live: [palette-thief-tau.vercel.app](https://palette-thief-tau.vercel.app) · UI mockup: [Figma](https://www.figma.com/design/tWBW5LrVRVzSBOMwxf4gyS)
 
 ## Stack
@@ -30,6 +30,7 @@ src/
     kmeans.ts          Seeded, weighted k-means++
     palette.ts         Backdrop detection + palette extraction (pure)
     study.ts           Value histogram and warm/cool/neutral split (pure)
+    harmony.ts         Color scheme read on the red-yellow-blue wheel (pure)
     decode.ts          Decode and downscale with createImageBitmap + OffscreenCanvas
     api.ts             What the worker exposes
     analyzer.worker.ts Worker entry

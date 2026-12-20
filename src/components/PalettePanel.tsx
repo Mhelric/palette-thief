@@ -1,8 +1,10 @@
-import type { KeyboardEvent } from 'react'
+import { useMemo, type KeyboardEvent } from 'react'
 import type { PaletteRun } from '../engine/api.ts'
 import { MAX_UI_COLORS, MIN_UI_COLORS, type StudioOptions } from '../app/useStudio.ts'
 import { lchLabel, percent } from '../lib/format.ts'
+import { analyzeHarmony } from '../engine/harmony.ts'
 import { BackgroundSwitch } from './BackgroundSwitch.tsx'
+import { HarmonyWheel } from './HarmonyWheel.tsx'
 import { CheckIcon, CopyIcon } from './icons.tsx'
 
 interface Props {
@@ -30,6 +32,7 @@ function moveFocus(e: KeyboardEvent<HTMLUListElement>) {
 
 export function PalettePanel({ result, options, analyzing, active, copied, analysisSize, onOptions, onActive, onCopy }: Props) {
   const swatches = result?.swatches ?? null
+  const harmony = useMemo(() => (swatches ? analyzeHarmony(swatches) : null), [swatches])
   const fill = ((options.colors - MIN_UI_COLORS) / (MAX_UI_COLORS - MIN_UI_COLORS)) * 100
 
   return (
@@ -121,6 +124,24 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
                 </li>
               ))}
         </ul>
+
+        {harmony && swatches && (
+          <section aria-labelledby="harmony-heading" className="-mx-inset flex flex-col gap-2 border-t border-line px-inset pt-inset">
+            <h2 id="harmony-heading" className="font-semibold">
+              Harmony
+            </h2>
+            <div className="grid grid-cols-[clamp(104px,34%,150px)_minmax(0,1fr)] items-start gap-x-3">
+              <HarmonyWheel harmony={harmony} swatches={swatches} active={active} onActive={onActive} />
+              <div className="flex flex-col gap-1" aria-live="polite">
+                <p className="font-medium">{harmony.title}</p>
+                <p className="text-text-dim">{harmony.reason}</p>
+              </div>
+            </div>
+            <p className="text-[0.85em] text-text-faint">
+              Read on the painter's red-yellow-blue wheel. Farther from the center means more saturated; bigger dots cover more of the image.
+            </p>
+          </section>
+        )}
 
         {result && (
           <p className="text-[0.85em] text-text-faint">
