@@ -30,10 +30,24 @@ describe('share card layout', () => {
   })
 
   it('picks readable label colors', () => {
-    expect(labelColorFor('#ECECEA')).toBe('#111111')
+    expect(labelColorFor('#ECECEA')).toBe('#000000')
     expect(labelColorFor('#3E352E')).toBe('#ffffff')
     expect(labelColorFor('#BC4D4E')).toBe('#ffffff')
     // A muted mid-tone where white falls under 4.5:1 but near-black clears it.
-    expect(labelColorFor('#8F766E')).toBe('#111111')
+    expect(labelColorFor('#8F766E')).toBe('#000000')
+  })
+
+  it('always gives labels at least 4.5:1 contrast', () => {
+    const lum = (hex: string) =>
+      [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+    for (let v = 0; v < 256; v += 3) {
+      for (const hex of [`#${v.toString(16).padStart(2, '0').repeat(3)}`, `#${v.toString(16).padStart(2, '0')}7f40`]) {
+        const [a, b] = [lum(hex), lum(labelColorFor(hex))].sort((x, y) => y - x)
+        expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 })

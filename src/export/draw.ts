@@ -26,17 +26,14 @@ export interface CardColor {
 
 /** Dark text on light colors, light text on dark ones, by perceived lightness. */
 export function labelColorFor(hex: string): string {
-  // Whichever of near-black and white has the higher WCAG contrast on this color.
-  const luminance = (rgb: [number, number, number]) => {
-    const [r, g, b] = rgb.map((v) => {
-      const c = v / 255
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-    })
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-  const y = luminance(hexToRgb(hex))
-  const dark = luminance([0x11, 0x11, 0x11])
-  return (y + 0.05) / (dark + 0.05) >= 1.05 / (y + 0.05) ? '#111111' : '#ffffff'
+  // Black or white, whichever has the higher WCAG contrast. With pure black
+  // the worse case is still about 4.6:1, so labels always pass AA.
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return (y + 0.05) / 0.05 >= 1.05 / (y + 0.05) ? '#000000' : '#ffffff'
 }
 
 /** Waits for the app's fonts so canvas text never falls back mid-render. */
