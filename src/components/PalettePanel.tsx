@@ -99,7 +99,6 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
                       onMouseLeave={() => onActive(null)}
                       onFocus={() => onActive(i)}
                       onBlur={() => onActive(null)}
-                      aria-label={`${s.hex}, ${percent(s.share)} of the image. Click to copy.`}
                       className={`press press-soft group grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 rounded-control px-2 py-[clamp(3px,0.7vh,6px)] text-left ${
                         active === i ? 'bg-surface-2' : 'hover:bg-surface-2'
                       }`}
@@ -109,7 +108,11 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
                         <span className="font-mono font-medium">{s.hex}</span>
                         <span className="truncate font-mono text-[0.85em] text-text-faint">{lchLabel(s.oklch)}</span>
                       </span>
-                      <span className="font-mono text-[0.92em] text-text-dim">{isCopied ? 'Copied' : percent(s.share)}</span>
+                      <span className="font-mono text-[0.92em] text-text-dim">
+                        {isCopied ? 'Copied' : percent(s.share)}
+                        {/* The visible text is the button's name; this finishes the sentence for screen readers. */}
+                        <span className="sr-only">{isCopied ? '.' : ' of the image. Click to copy.'}</span>
+                      </span>
                       <span className={isCopied ? 'text-text' : 'text-text-faint group-hover:text-text-dim'}>
                         {isCopied ? <CheckIcon size={14} className="animate-pop" /> : <CopyIcon size={14} />}
                       </span>

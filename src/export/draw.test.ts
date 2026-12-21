@@ -33,5 +33,7 @@ describe('share card layout', () => {
     expect(labelColorFor('#ECECEA')).toBe('#111111')
     expect(labelColorFor('#3E352E')).toBe('#ffffff')
     expect(labelColorFor('#BC4D4E')).toBe('#ffffff')
+    // A muted mid-tone where white falls under 4.5:1 but near-black clears it.
+    expect(labelColorFor('#8F766E')).toBe('#111111')
   })
 })

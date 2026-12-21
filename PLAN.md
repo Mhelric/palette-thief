@@ -75,10 +75,10 @@ Drop in a painting, illustration or film still. Palette Thief pulls out its colo
 
 | Limitation | Effect | How we handle it |
 |---|---|---|
-| Analysis runs on a downscaled copy (~512px on the long side) | Tiny details under ~0.5% of the image can get merged into neighboring colors | That's the right speed/accuracy trade. A "Detail" setting (1024px) is offered for slower, finer results. |
-| Browsers clamp images to the sRGB color space | Wide-gamut (Display P3) images lose some saturation | A note appears when a P3 image is detected. |
+| Analysis runs on a downscaled copy (~512px on the long side) | Tiny details under ~0.5% of the image can get merged into neighboring colors | That's the right speed/accuracy trade. *(v1 ships without the planned 1024px "Detail" setting.)* |
+| Browsers clamp images to the sRGB color space | Wide-gamut (Display P3) images lose some saturation | *(Not built in v1: no P3 note yet.)* |
 | HEIC/HEIF photos (iPhone) | Only browsers that can decode them (Safari) can open them | A clear error elsewhere, with a "convert to JPG" tip. |
-| Very large images (over ~40 MP) | Can run out of memory on phones and tablets | Downscaled on load, with a size limit and a friendly message. |
+| Very large images (over ~40 MP) | Can run out of memory on phones and tablets | Downscaled on load. A 64 MP JPEG opened fine on a laptop (about 3 s). *(No size limit or phone-specific message yet.)* |
 | "Warm/cool" and harmony names are rules of thumb | Artists may disagree at the edges, for example yellow-green | The rules are documented and the verdicts are phrased as observations, not grades. |
 | Procreate `.swatches` holds at most 30 colors | Not a real problem, since the palette tops out at 12 | |
 | Copyright | Users will analyze other people's art and film stills | Everything stays local and nothing is uploaded. The share card credits "Image: [user-entered credit]". |

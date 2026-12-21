@@ -4,7 +4,7 @@
  * (inside the worker); the pixel math it feeds is tested separately.
  */
 
-/** Long side of the copy that analysis runs on. Detail mode uses 1024. */
+/** Long side of the copy that analysis runs on. */
 export const DEFAULT_ANALYSIS_SIZE = 512
 
 export interface DecodedPixels {

@@ -80,7 +80,12 @@ export function useStudio() {
       }
     } catch (err) {
       if (request !== openRequest.current) return
-      setState((s) => ({ ...s, opening: false, openingName: null, error: errorMessage(err) }))
+      // iPhone photos are HEIC, which only Safari can decode.
+      const heic = /\.(heic|heif)$/i.test(name) || /image\/hei[cf]/.test(blob.type)
+      const message = heic
+        ? `"${name}" is an iPhone HEIC photo, which this browser can't read. Open it in Safari, or convert it to JPG first.`
+        : errorMessage(err)
+      setState((s) => ({ ...s, opening: false, openingName: null, error: message }))
     }
   }, [])
 

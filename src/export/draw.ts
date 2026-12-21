@@ -3,7 +3,7 @@
  * card. Browser-only (canvas and fonts); layout math lives in pure helpers.
  */
 
-import { hexToRgb, rgbToOklab } from '../engine/color.ts'
+import { hexToRgb } from '../engine/color.ts'
 
 export const CARD_WIDTH = 1080
 export const CARD_HEIGHT = 1350
@@ -26,7 +26,17 @@ export interface CardColor {
 
 /** Dark text on light colors, light text on dark ones, by perceived lightness. */
 export function labelColorFor(hex: string): string {
-  return rgbToOklab(...hexToRgb(hex)).l > 0.62 ? '#111111' : '#ffffff'
+  // Whichever of near-black and white has the higher WCAG contrast on this color.
+  const luminance = (rgb: [number, number, number]) => {
+    const [r, g, b] = rgb.map((v) => {
+      const c = v / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const y = luminance(hexToRgb(hex))
+  const dark = luminance([0x11, 0x11, 0x11])
+  return (y + 0.05) / (dark + 0.05) >= 1.05 / (y + 0.05) ? '#111111' : '#ffffff'
 }
 
 /** Waits for the app's fonts so canvas text never falls back mid-render. */
