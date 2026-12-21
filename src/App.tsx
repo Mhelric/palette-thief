@@ -1,19 +1,26 @@
 import { useEffect, useState } from 'react'
 import { useImageInput } from './app/useImageInput.ts'
 import { useStudio } from './app/useStudio.ts'
+import { Analytics } from '@vercel/analytics/react'
 import { AppStatus } from './components/AppStatus.tsx'
+import { LibraryDialog } from './components/LibraryDialog.tsx'
 import { StartScreen } from './components/StartScreen.tsx'
 import { Studio } from './components/Studio.tsx'
 
 /**
- * Two screens: Start (no image yet) and Studio (an image is open).
+ * Two screens: Start (no image yet) and Studio (an image is open), plus the
+ * Library of saved palettes, which opens over either.
  * Both fill exactly one viewport; images can be dropped or pasted on either.
  */
+const ON_VERCEL = import.meta.env.PROD && typeof location !== 'undefined' && location.hostname.endsWith('.vercel.app')
+
 export default function App() {
   const studio = useStudio()
   const dragging = useImageInput(studio.openFile)
   const { state, openFile } = studio
   const offlineSetup = useAfterFirstUse()
+  const [libraryOpen, setLibraryOpen] = useState(false)
+  const openLibrary = () => setLibraryOpen(true)
 
   // Installed app: images opened with "Open with Palette Thief" arrive here.
   useEffect(() => {
@@ -29,7 +36,7 @@ export default function App() {
   return (
     <>
       {state.image ? (
-        <Studio studio={studio} />
+        <Studio studio={studio} onLibrary={openLibrary} />
       ) : (
         <StartScreen
           onFile={(file, name, credit) => void studio.openFile(file, name, credit)}
@@ -38,9 +45,13 @@ export default function App() {
           error={state.error}
           onError={studio.fail}
           onDismissError={studio.dismissError}
+          onLibrary={openLibrary}
         />
       )}
+      <LibraryDialog open={libraryOpen} onClose={() => setLibraryOpen(false)} />
       {offlineSetup && <AppStatus />}
+      {/* Page views only: no cookies, and nothing about the images people open. Only on the Vercel deployment. */}
+      {ON_VERCEL && <Analytics />}
       {dragging && (
         <div
           aria-hidden="true"

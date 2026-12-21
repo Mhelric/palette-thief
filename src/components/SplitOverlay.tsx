@@ -81,8 +81,8 @@ export function SplitOverlay({ rgba, width, height, split, onSplit, label }: Pro
         className="group absolute inset-y-0 w-0 outline-none"
         style={{ left: `${split}%` }}
       >
-        <span className="absolute inset-y-0 -left-px w-0.5 bg-focus shadow-[0_0_4px_rgba(0,0,0,0.6)]" />
-        <span className="absolute top-1/2 left-0 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-focus transition-[scale] duration-[470ms] ease-spring-quick group-active/split:scale-115 text-on-focus shadow-[0_1px_6px_rgba(0,0,0,0.5)] group-focus-visible:ring-2 group-focus-visible:ring-focus group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
+        <span className="absolute inset-y-0 -left-px w-0.5 bg-mark shadow-[0_0_4px_rgba(0,0,0,0.6)]" />
+        <span className="absolute top-1/2 left-0 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mark transition-[scale] duration-[470ms] ease-spring-quick group-active/split:scale-115 text-on-mark shadow-[0_1px_6px_rgba(0,0,0,0.5)] group-focus-visible:ring-2 group-focus-visible:ring-focus group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m9 7-5 5 5 5" />
             <path d="m15 7 5 5-5 5" />

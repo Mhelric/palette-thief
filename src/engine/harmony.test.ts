@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hexToRgb, oklabToOklch, rgbToOklab } from './color.ts'
-import { analyzeHarmony, ARTIST_LANDMARKS, artistHueName, hueDistance, toArtistHue, type HarmonyInput } from './harmony.ts'
+import { analyzeHarmony, ARTIST_LANDMARKS, artistHueName, fromArtistHue, hueDistance, suggestHarmonies, toArtistHue, type HarmonyInput } from './harmony.ts'
 
 /** Inverse of toArtistHue, for building palettes at exact artist-wheel angles. */
 function oklchHueFor(artist: number): number {
@@ -143,5 +143,34 @@ describe('analyzeHarmony on real colors', () => {
 
   it('handles an empty palette', () => {
     expect(analyzeHarmony([]).scheme).toBe('neutral')
+  })
+})
+
+describe('harmony suggestions', () => {
+  const lch = (hex: string) => oklabToOklch(rgbToOklab(...hexToRgb(hex)))
+
+  it('fromArtistHue undoes toArtistHue all the way round', () => {
+    for (let a = 0; a < 360; a += 7.5) expect(toArtistHue(fromArtistHue(a))).toBeCloseTo(a, 6)
+  })
+
+  it('builds each scheme around the biggest colored area', () => {
+    const colors = [
+      { oklch: lch('#777777'), share: 0.5 },
+      { oklch: lch('#3355CC'), share: 0.3 },
+      { oklch: lch('#CC3333'), share: 0.2 },
+    ]
+    const s = suggestHarmonies(colors)!
+    expect(s.base).toBe(1)
+    const complement = s.suggestions.find((x) => x.id === 'complementary')!.colors[0]
+    expect(hueDistance(complement.angle, s.baseAngle)).toBeCloseTo(180, 6)
+    // The HEX really sits at that angle on the artist's wheel, in the lead color's lightness.
+    const got = lch(complement.hex)
+    expect(hueDistance(toArtistHue(got.h), complement.angle)).toBeLessThan(4)
+    expect(Math.abs(got.l - colors[1].oklch.l)).toBeLessThan(0.02)
+    expect(s.suggestions.map((x) => x.colors.length)).toEqual([1, 2, 2, 2])
+  })
+
+  it('gives nothing for an all-gray palette', () => {
+    expect(suggestHarmonies([{ oklch: lch('#777777'), share: 1 }])).toBeNull()
   })
 })

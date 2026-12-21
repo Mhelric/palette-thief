@@ -6,6 +6,15 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#161616" />
+    <script>
+      // Theme before first paint, so a light-theme visit never flashes dark.
+      try {
+        var t = localStorage.getItem('palette-thief:theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+        if (t === 'light') document.querySelector('meta[name=theme-color]').content = '#f1f1f1'
+      } catch (e) {}
+    </script>
     <meta
       name="description"
       content="Drop in an illustration, painting or film still and get its color story: palette, values, temperature and harmony. Runs on your device; nothing is uploaded."

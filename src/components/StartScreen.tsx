@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { useShortcuts } from '../app/useShortcuts.ts'
 import { loadSample, SAMPLES, type Sample } from '../samples.ts'
 import { Button } from './Button.tsx'
-import { CloseIcon } from './icons.tsx'
+import { CloseIcon, LibraryIcon } from './icons.tsx'
+import { ThemeButton } from './ThemeButton.tsx'
 
 const REPO_URL = 'https://github.com/Mhelric/palette-thief'
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -14,11 +15,15 @@ interface Props {
   error: string | null
   onError: (message: string) => void
   onDismissError: () => void
+  onLibrary: () => void
 }
 
-export function StartScreen({ onFile, opening, openingName, error, onError, onDismissError }: Props) {
+export function StartScreen({ onFile, opening, openingName, error, onError, onDismissError, onLibrary }: Props) {
   const input = useRef<HTMLInputElement>(null)
-  useShortcuts((action) => action === 'open' && !opening && input.current?.click())
+  useShortcuts((action) => {
+    if (action === 'open' && !opening) input.current?.click()
+    if (action === 'library') onLibrary()
+  })
 
   const openSample = async (sample: Sample) => {
     try {
@@ -30,12 +35,17 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="flex h-12 shrink-0 items-center gap-6 px-[clamp(16px,2vw,20px)]">
+      <header className="flex h-12 shrink-0 items-center gap-[clamp(4px,1.5vw,16px)] px-[clamp(12px,2vw,20px)]">
         <span className="font-display text-[21px] leading-6">Palette Thief</span>
         <span className="flex-1" />
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="text-text-dim transition-colors hover:text-text">
+        <Button variant="quiet" onClick={onLibrary} aria-label="Your library" title="Your library (L)">
+          <LibraryIcon size={15} />
+          <span className="hidden sm:inline">Library</span>
+        </Button>
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className="rounded-control px-2 py-1 whitespace-nowrap text-text-dim transition-colors hover:text-text">
           Source code
         </a>
+        <ThemeButton />
       </header>
 
       <main className="scroll-quiet flex min-h-0 flex-1 flex-col overflow-y-auto px-[clamp(12px,1.7vw,24px)] pb-[clamp(12px,1.7vw,24px)]">
@@ -101,9 +111,9 @@ export function StartScreen({ onFile, opening, openingName, error, onError, onDi
             <div className="flex flex-col gap-[calc(var(--spacing-stack)*0.66)]">
               <p>
                 <span className="font-medium">Or try a sample</span>
-                <span className="text-text-faint"> · by other artists</span>
+                <span className="text-text-faint"> · drawn by me, Meru</span>
               </p>
-              <ul className="stagger grid grid-cols-4 gap-[clamp(6px,1vw,14px)]">
+              <ul className="stagger grid grid-cols-5 gap-[clamp(6px,1vw,14px)]">
                 {SAMPLES.map((s) => (
                   <li key={s.id}>
                     <SampleCard sample={s} disabled={opening} onOpen={() => void openSample(s)} />
@@ -140,7 +150,9 @@ function SampleCard({ sample, onOpen, disabled }: { sample: Sample; onOpen: () =
       type="button"
       onClick={onOpen}
       disabled={disabled}
-      className="lift group flex w-full flex-col overflow-hidden rounded-panel border border-line bg-surface text-left hover:border-text-faint disabled:cursor-wait wide:w-[clamp(92px,10.5vw,180px)]"
+      title={`${sample.title}, ${sample.about}`}
+      aria-label={`Open the sample ${sample.title}, ${sample.about}`}
+      className="lift group @container flex w-full flex-col overflow-hidden rounded-panel border border-line bg-surface text-left hover:border-text-faint disabled:cursor-wait wide:w-[clamp(84px,8.2vw,160px)]"
     >
       <img
         src={sample.thumb}
@@ -156,7 +168,8 @@ function SampleCard({ sample, onOpen, disabled }: { sample: Sample; onOpen: () =
           <span key={i} style={{ backgroundColor: hex, flexGrow: share, flexBasis: 0 }} />
         ))}
       </span>
-      <span className="flex flex-col px-[clamp(8px,1vw,12px)] py-[clamp(6px,1.2vh,12px)]">
+      {/* Narrow cards (five across a phone) show just the picture and its colors; the name is in the label. */}
+      <span className="flex flex-col px-[clamp(8px,1vw,12px)] py-[clamp(6px,1.2vh,12px)] @max-[84px]:hidden">
         <span className="truncate font-medium">{sample.title}</span>
         <span className="truncate text-text-dim">{sample.caption}</span>
       </span>

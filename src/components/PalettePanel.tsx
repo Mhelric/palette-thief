@@ -1,11 +1,11 @@
-import { useMemo, type KeyboardEvent } from 'react'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { PaletteRun } from '../engine/api.ts'
 import { MAX_UI_COLORS, MIN_UI_COLORS, type StudioOptions } from '../app/useStudio.ts'
 import { lchLabel, percent } from '../lib/format.ts'
-import { analyzeHarmony } from '../engine/harmony.ts'
+import { analyzeHarmony, suggestHarmonies, type Suggestion } from '../engine/harmony.ts'
 import { BackgroundSwitch } from './BackgroundSwitch.tsx'
 import { HarmonyWheel } from './HarmonyWheel.tsx'
-import { CheckIcon, CopyIcon } from './icons.tsx'
+import { BookmarkIcon, CheckIcon, CopyIcon } from './icons.tsx'
 
 interface Props {
   result: PaletteRun | null
@@ -17,6 +17,9 @@ interface Props {
   onOptions: (patch: Partial<StudioOptions>) => void
   onActive: (index: number | null) => void
   onCopy: (hex: string) => void
+  /** True when this exact palette is already in the library. */
+  saved: boolean
+  onSave: () => void
 }
 
 /** Arrow keys move between swatch rows, like a list in any editor. */
@@ -30,21 +33,35 @@ function moveFocus(e: KeyboardEvent<HTMLUListElement>) {
   e.preventDefault()
 }
 
-export function PalettePanel({ result, options, analyzing, active, copied, analysisSize, onOptions, onActive, onCopy }: Props) {
+export function PalettePanel({ result, options, analyzing, active, copied, analysisSize, onOptions, onActive, onCopy, saved, onSave }: Props) {
   const swatches = result?.swatches ?? null
   const harmony = useMemo(() => (swatches ? analyzeHarmony(swatches) : null), [swatches])
+  const ideas = useMemo(() => (swatches ? suggestHarmonies(swatches) : null), [swatches])
+  const [previewing, setPreviewing] = useState<Suggestion | null>(null)
   const fill = ((options.colors - MIN_UI_COLORS) / (MAX_UI_COLORS - MIN_UI_COLORS)) * 100
 
   return (
     <div className="flex flex-col">
       <section aria-labelledby="palette-heading" className="flex flex-col gap-[calc(var(--spacing-inset)*0.75)] p-inset">
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex items-baseline gap-3">
           <h2 id="palette-heading" className="font-semibold">
             Palette
           </h2>
+          <span className="flex-1" />
           <span className="font-mono text-[0.92em] text-text-dim" aria-live="polite">
             {analyzing && swatches ? 'updating…' : swatches ? `${swatches.length} colors` : ''}
           </span>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={!swatches}
+            aria-label={saved ? 'Saved in your library. Save again to rename it.' : 'Save this palette to your library'}
+            title={saved ? 'Saved in your library' : 'Save to your library (S)'}
+            className="press -my-1 flex items-center gap-1.5 self-center rounded-control border border-line px-2 py-0.5 text-text-dim hover:bg-surface-2 hover:text-text disabled:opacity-40"
+          >
+            <BookmarkIcon size={13} filled={saved} className={saved ? 'animate-pop text-text' : ''} />
+            {saved ? 'Saved' : 'Save'}
+          </button>
         </div>
 
         {/* Proportion bar: each color's width is its share of the image. */}
@@ -134,14 +151,62 @@ export function PalettePanel({ result, options, analyzing, active, copied, analy
               Harmony
             </h2>
             <div className="grid grid-cols-[clamp(104px,34%,150px)_minmax(0,1fr)] items-start gap-x-3">
-              <HarmonyWheel harmony={harmony} swatches={swatches} active={active} onActive={onActive} />
+              <HarmonyWheel
+                harmony={harmony}
+                swatches={swatches}
+                active={active}
+                onActive={onActive}
+                preview={previewing && ideas ? { colors: previewing.colors, chroma: swatches[ideas.base].oklch.c } : null}
+              />
               <div className="flex flex-col gap-1" aria-live="polite">
                 <p className="font-medium">{harmony.title}</p>
                 <p className="text-text-dim">{harmony.reason}</p>
               </div>
             </div>
+            {ideas && (
+              <div className="flex flex-col gap-1.5 pt-1">
+                <h3 className="font-medium">
+                  Try adding
+                  <span className="font-normal text-text-dim"> · built on </span>
+                  <span className="inline-flex items-center gap-1.5 align-baseline font-mono font-normal text-text-dim">
+                    <span className="inline-block size-2.5" style={{ backgroundColor: swatches[ideas.base].hex }} />
+                    {swatches[ideas.base].hex}
+                  </span>
+                </h3>
+                <ul className="flex flex-col" aria-label="Colors that would complete each scheme">
+                  {ideas.suggestions.map((s) => (
+                    <li
+                      key={s.id}
+                      onMouseEnter={() => setPreviewing(s)}
+                      onMouseLeave={() => setPreviewing(null)}
+                      onFocus={() => setPreviewing(s)}
+                      onBlur={() => setPreviewing(null)}
+                      title={s.note}
+                      className={`-mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-control px-2 py-[clamp(2px,0.5vh,4px)] ${
+                        previewing?.id === s.id ? 'bg-surface-2' : ''
+                      }`}
+                    >
+                      <span>{s.title}</span>
+                      <span className="flex gap-1.5">
+                        {s.colors.map((c) => (
+                          <button
+                            key={c.hex + c.angle}
+                            type="button"
+                            onClick={() => onCopy(c.hex)}
+                            aria-label={`${s.title}: copy ${c.hex}`}
+                            title={`${c.hex}, click to copy`}
+                            className="press press-soft size-[clamp(20px,3vh,24px)] rounded-[4px] ring-1 ring-line"
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <p className="text-[0.85em] text-text-faint">
-              Read on the painter's red-yellow-blue wheel. Farther from the center means more saturated; bigger dots cover more of the image.
+              Read on the painter's red-yellow-blue wheel. Farther from the center means more saturated; bigger dots cover more of the image.{ideas ? ' Suggestions keep the lead color’s lightness and chroma; hover one to see it on the wheel.' : ''}
             </p>
           </section>
         )}

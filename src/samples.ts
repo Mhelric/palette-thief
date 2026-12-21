@@ -1,12 +1,14 @@
 /**
- * Built-in sample images: illustrations and fan art by other artists, to try
- * the app without bringing an image. `credit` prefills the share card; leave
- * it out when the artist isn't known.
+ * Built-in sample images: drawings by Meru (the author of this app), to try
+ * it without bringing an image. `credit` prefills the share card.
  */
 export interface Sample {
   id: string
   title: string
+  /** Short line under the title on the card. */
   caption: string
+  /** Full description, for the card's tooltip and screen readers. */
+  about: string
   credit?: string
   src: string
   /** Small card image, cropped to the card's shape. */
@@ -21,37 +23,54 @@ export interface Sample {
 
 export const SAMPLES: Sample[] = [
   {
-    id: 'cat-hat',
-    title: 'Cat Hat',
-    caption: 'Illustration',
-    credit: 'Illustration by QKK',
-    src: '/samples/cat-hat.webp',
-    thumb: '/samples/thumbs/cat-hat.webp',
-    strip: [['#E9994E', 0.265], ['#463C3D', 0.264], ['#878F8D', 0.168], ['#AB4E41', 0.144], ['#EAB697', 0.092], ['#E2D0AE', 0.067]],
+    id: 'deku',
+    title: 'Deku',
+    caption: 'MHA',
+    about: 'My Hero Academia fan art',
+    credit: 'Art by Meru',
+    src: '/samples/deku.webp',
+    thumb: '/samples/thumbs/deku.webp',
+    strip: [['#E2C371', 0.27], ['#317A6A', 0.261], ['#133429', 0.257], ['#F2E6DB', 0.095], ['#977F47', 0.078], ['#85BCA0', 0.039]],
   },
   {
-    id: 'low-tide',
-    title: 'Low Tide',
-    caption: 'Pokémon fan art',
-    src: '/samples/low-tide.webp',
-    thumb: '/samples/thumbs/low-tide.webp',
-    strip: [['#495D62', 0.236], ['#338CB9', 0.206], ['#20353D', 0.18], ['#DDEEEF', 0.146], ['#65B9C9', 0.141], ['#818680', 0.092]],
+    id: 'robin',
+    title: 'Robin',
+    caption: 'One Piece',
+    about: 'One Piece fan art',
+    credit: 'Art by Meru',
+    src: '/samples/robin.webp',
+    thumb: '/samples/thumbs/robin.webp',
+    strip: [['#ECDAD7', 0.292], ['#262542', 0.25], ['#49576D', 0.16], ['#9F98A9', 0.135], ['#151328', 0.09], ['#F69C5D', 0.074]],
   },
   {
-    id: 'straw-hat',
-    title: 'Straw Hat',
-    caption: 'One Piece fan art',
-    src: '/samples/straw-hat.webp',
-    thumb: '/samples/thumbs/straw-hat.webp',
-    strip: [['#EAB27E', 0.465], ['#CD5F4E', 0.202], ['#2F626F', 0.129], ['#191415', 0.1], ['#5D322C', 0.077], ['#F5F2E2', 0.027]],
+    id: 'luffy',
+    title: 'Luffy',
+    caption: 'One Piece',
+    about: 'One Piece fan art',
+    credit: 'Art by Meru',
+    src: '/samples/luffy.webp',
+    thumb: '/samples/thumbs/luffy.webp',
+    strip: [['#F7E9CA', 0.266], ['#DE5663', 0.226], ['#8F423F', 0.165], ['#282223', 0.16], ['#AD9E85', 0.127], ['#DBB694', 0.057]],
   },
   {
-    id: 'stretch',
-    title: 'Stretch',
-    caption: 'Figure study',
-    src: '/samples/stretch.webp',
-    thumb: '/samples/thumbs/stretch.webp',
-    strip: [['#EEE1D6', 0.444], ['#D4CAC3', 0.21], ['#585856', 0.127], ['#929497', 0.093], ['#6C717A', 0.082], ['#383734', 0.044]],
+    id: 'morgiana',
+    title: 'Morgiana',
+    caption: 'Magi',
+    about: 'Magi fan art',
+    credit: 'Art by Meru',
+    src: '/samples/morgiana.webp',
+    thumb: '/samples/thumbs/morgiana.webp',
+    strip: [['#FEEFE8', 0.461], ['#C9B2AF', 0.272], ['#D9CDC0', 0.073], ['#7D726F', 0.069], ['#CE4664', 0.066], ['#5B3B3C', 0.059]],
+  },
+  {
+    id: 'warm-up',
+    title: 'Warm-up',
+    caption: 'Original',
+    about: 'Original character',
+    credit: 'Art by Meru',
+    src: '/samples/warm-up.webp',
+    thumb: '/samples/thumbs/warm-up.webp',
+    strip: [['#E9C3B2', 0.264], ['#E8EBE7', 0.259], ['#B9B3A9', 0.258], ['#21171C', 0.094], ['#5A302E', 0.088], ['#89736A', 0.036]],
   },
 ]
 

@@ -14,7 +14,7 @@
  * sectors hold most of the colored area wins. Neutrals sit outside the wheel.
  */
 
-import type { Oklch } from './color.ts'
+import { oklchToHex, type Oklch } from './color.ts'
 
 /** Colors below this chroma have no reliable hue and count as neutral. */
 export const CHROMATIC_MIN = 0.04
@@ -102,6 +102,17 @@ export function toArtistHue(oklchHue: number): number {
     if (h <= h1) return mod360(a0 + ((h - h0) / (h1 - h0)) * (a1 - a0))
   }
   return 0
+}
+
+/** Artist-wheel angle (degrees) back to OKLCH hue (degrees): the inverse of toArtistHue. */
+export function fromArtistHue(angle: number): number {
+  const a = mod360(angle)
+  for (let i = 1; i < ARTIST_LANDMARKS.length; i++) {
+    const [h0, a0] = ARTIST_LANDMARKS[i - 1]
+    const [h1, a1] = ARTIST_LANDMARKS[i]
+    if (a <= a1) return mod360(h0 + ((a - a0) / (a1 - a0)) * (h1 - h0))
+  }
+  return mod360(ARTIST_LANDMARKS[0][0])
 }
 
 const HUE_NAMES = [
@@ -253,3 +264,61 @@ export function analyzeHarmony(colors: HarmonyInput[]): HarmonyResult {
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+export interface SuggestedColor {
+  hex: string
+  /** Artist-wheel angle in degrees. */
+  angle: number
+}
+
+export interface Suggestion {
+  id: Exclude<SchemeId, 'none' | 'neutral' | 'monochromatic'>
+  title: string
+  /** What to add, in plain words. */
+  note: string
+  colors: SuggestedColor[]
+}
+
+export interface Suggestions {
+  /** Index of the lead color the suggestions are built around. */
+  base: number
+  baseAngle: number
+  suggestions: Suggestion[]
+}
+
+const SUGGESTED: { id: Suggestion['id']; title: string; offsets: number[]; note: string }[] = [
+  { id: 'complementary', title: 'Complementary', offsets: [180], note: 'its opposite, for the strongest contrast' },
+  { id: 'split-complementary', title: 'Split-complementary', offsets: [150, 210], note: 'the two hues beside its opposite, softer than a straight complement' },
+  { id: 'analogous', title: 'Analogous', offsets: [-30, 30], note: 'its neighbors, for a calm, unified look' },
+  { id: 'triadic', title: 'Triadic', offsets: [120, 240], note: 'two hues a third of the wheel away, for a lively balance' },
+]
+
+/**
+ * Colors that would complete each classic scheme around the palette's lead
+ * hue (its biggest colored area). Hues are placed on the artist's wheel; each
+ * suggestion keeps the lead color's lightness and chroma, so it sits in the
+ * same key as the art. Null when the palette has no hue to build on.
+ */
+export function suggestHarmonies(colors: HarmonyInput[]): Suggestions | null {
+  let base = -1
+  for (let i = 0; i < colors.length; i++) {
+    if (colors[i].oklch.c < CHROMATIC_MIN) continue
+    if (base < 0 || colors[i].share > colors[base].share) base = i
+  }
+  if (base < 0) return null
+  const { l, c, h } = colors[base].oklch
+  const baseAngle = toArtistHue(h)
+  return {
+    base,
+    baseAngle,
+    suggestions: SUGGESTED.map(({ id, title, offsets, note }) => ({
+      id,
+      title,
+      note: `Add ${note}.`,
+      colors: offsets.map((o) => {
+        const angle = mod360(baseAngle + o)
+        return { angle, hex: oklchToHex({ l, c, h: fromArtistHue(angle) }) }
+      }),
+    })),
+  }
+}

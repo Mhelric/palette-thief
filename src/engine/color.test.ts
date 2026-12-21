@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hexToRgb, oklabToOklch, oklabToRgb, rgbToHex, rgbToOklab } from './color.ts'
+import { hexToRgb, oklabToOklch, oklabToRgb, oklchToHex, rgbToHex, rgbToOklab } from './color.ts'
 
 describe('OKLab conversions', () => {
   it('matches the published reference values', () => {
@@ -40,5 +40,21 @@ describe('hex helpers', () => {
     expect(rgbToHex(187, 76, 78)).toBe('#BB4C4E')
     expect(hexToRgb('#bb4c4e')).toEqual([187, 76, 78])
     expect(() => hexToRgb('#fff')).toThrow()
+  })
+})
+
+describe('oklchToHex', () => {
+  it('round-trips colors inside sRGB', () => {
+    for (const hex of ['#CC3333', '#317A6A', '#E2C371', '#000000', '#FFFFFF']) {
+      expect(oklchToHex(oklabToOklch(rgbToOklab(...hexToRgb(hex))))).toBe(hex)
+    }
+  })
+
+  it('pulls an out-of-gamut color in by chroma, keeping its hue', () => {
+    const hex = oklchToHex({ l: 0.7, c: 0.4, h: 150 })
+    const got = oklabToOklch(rgbToOklab(...hexToRgb(hex)))
+    expect(Math.abs(got.h - 150)).toBeLessThan(3)
+    expect(got.c).toBeLessThan(0.4)
+    expect(Math.abs(got.l - 0.7)).toBeLessThan(0.02)
   })
 })

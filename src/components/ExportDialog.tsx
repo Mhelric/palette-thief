@@ -4,35 +4,15 @@ import type { LoadedImage } from '../app/useStudio.ts'
 import type { StudyRun } from '../engine/api.ts'
 import { analyzeHarmony } from '../engine/harmony.ts'
 import type { Swatch } from '../engine/palette.ts'
-import { canvasToBlob, downloadBlob, drawPaletteStrip, drawShareCard, labelColorFor, loadCardFonts } from '../export/draw.ts'
-import { paletteNameFrom, slugify, toAse, toCss, toGpl, toProcreate, toTailwind } from '../export/formats.ts'
+import { canvasToBlob, downloadBlob, drawShareCard, labelColorFor, loadCardFonts } from '../export/draw.ts'
+import { downloadPalette, FORMATS, formatById, type FormatId } from '../export/files.ts'
+import { paletteNameFrom, slugify } from '../export/formats.ts'
 import { valueVerdict } from '../lib/verdicts.ts'
 import { Button } from './Button.tsx'
 import { CheckIcon, CloseIcon, CopyIcon } from './icons.tsx'
 import { Segmented } from './Segmented.tsx'
 
-type FormatId = 'procreate' | 'ase' | 'gpl' | 'css' | 'tailwind' | 'png'
 type Mode = 'file' | 'card'
-
-interface Format {
-  id: FormatId
-  name: string
-  ext: string
-  note: (slug: string) => string
-  /** File name suffix when it differs from .ext, so two .css exports don't collide. */
-  suffix?: string
-  /** Text formats can also be copied. */
-  text?: (name: string, colors: { hex: string }[]) => string
-}
-
-const FORMATS: Format[] = [
-  { id: 'procreate', name: 'Procreate', ext: 'swatches', note: () => 'Opens straight into Procreate on iPad. Send it with AirDrop or Files.' },
-  { id: 'ase', name: 'Adobe Swatch Exchange', ext: 'ase', note: () => 'Photoshop, Illustrator, Clip Studio Paint, Affinity.' },
-  { id: 'gpl', name: 'GIMP / Krita palette', ext: 'gpl', note: () => 'Also works in Aseprite and Inkscape.', text: toGpl },
-  { id: 'css', name: 'CSS variables', ext: 'css', note: (slug) => `--${slug}-1: #…; and so on, ready to paste.`, text: toCss },
-  { id: 'tailwind', name: 'Tailwind theme', ext: 'css', suffix: '-tailwind.css', note: (slug) => `A Tailwind v4 @theme block: bg-${slug}-1, text-${slug}-2…`, text: toTailwind },
-  { id: 'png', name: 'Palette image', ext: 'png', note: () => 'A clean strip of chips with HEX labels.' },
-]
 
 interface Props {
   open: boolean
@@ -65,18 +45,13 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
   }, [open])
 
   const slug = slugify(name)
-  const chosen = FORMATS.find((f) => f.id === format)!
-  const fileName = `${slug}${chosen.suffix ?? `.${chosen.ext}`}`
+  const chosen = formatById(format)
   const allHex = swatches.map((s) => s.hex).join('\n')
 
   const download = async () => {
     setError(null)
     try {
-      const colors = swatches
-      if (format === 'procreate') downloadBlob(new Blob([toProcreate(name, colors) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), fileName)
-      else if (format === 'ase') downloadBlob(new Blob([toAse(name, colors) as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }), fileName)
-      else if (format === 'png') downloadBlob(await canvasToBlob(drawPaletteStrip(colors)), fileName)
-      else downloadBlob(new Blob([chosen.text!(name, colors)], { type: 'text/plain;charset=utf-8' }), fileName)
+      await downloadPalette(format, name, swatches)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     }
@@ -157,7 +132,7 @@ export function ExportDialog({ open, onClose, image, swatches, study }: Props) {
                           name="export-format"
                           checked={checked}
                           onChange={() => setFormat(f.id)}
-                          className="mt-[0.3em] size-3.5 shrink-0 accent-[#ffffff]"
+                          className="mt-[0.3em] size-3.5 shrink-0 accent-(--color-focus)"
                         />
                         <span className="flex min-w-0 flex-col">
                           <span>
@@ -332,7 +307,7 @@ function ShareCard({ image, swatches, study, title, credit, fit, onTitle, onCred
             <span className="text-[0.85em] text-text-faint">Credit the artist when the image isn't yours.</span>
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={fit === 'whole'} onChange={(e) => onFit(e.target.checked ? 'whole' : 'crop')} className="size-3.5 accent-[#ffffff]" />
+            <input type="checkbox" checked={fit === 'whole'} onChange={(e) => onFit(e.target.checked ? 'whole' : 'crop')} className="size-3.5 accent-(--color-focus)" />
             Show the whole image (no crop)
           </label>
           <p className="text-[0.85em] text-text-faint">1080×1350 PNG, the portrait size Instagram uses.</p>

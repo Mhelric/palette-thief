@@ -54,16 +54,49 @@ export function rgbToOklab(r: number, g: number, b: number): Oklab {
   return linearRgbToOklab(SRGB_TO_LINEAR[r], SRGB_TO_LINEAR[g], SRGB_TO_LINEAR[b])
 }
 
-/** OKLab to sRGB 0–255. Out-of-gamut colors are clamped per channel. */
-export function oklabToRgb({ l, a, b }: Oklab): [number, number, number] {
+/** OKLab to linear-light RGB, not clamped: values outside 0–1 mean the color is outside sRGB. */
+export function oklabToLinearRgb({ l, a, b }: Oklab): [number, number, number] {
   const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
   return [
-    linearToSrgb(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_),
-    linearToSrgb(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_),
-    linearToSrgb(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_),
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
   ]
+}
+
+/** OKLab to sRGB 0–255. Out-of-gamut colors are clamped per channel. */
+export function oklabToRgb(lab: Oklab): [number, number, number] {
+  const [r, g, b] = oklabToLinearRgb(lab)
+  return [linearToSrgb(r), linearToSrgb(g), linearToSrgb(b)]
+}
+
+export function oklchToOklab({ l, c, h }: Oklch): Oklab {
+  const t = (h * Math.PI) / 180
+  return { l, a: c * Math.cos(t), b: c * Math.sin(t) }
+}
+
+const inGamut = (rgb: number[]) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4)
+
+/**
+ * OKLCH to HEX, keeping lightness and hue. A color outside sRGB loses chroma
+ * until it fits, so it stays the same hue instead of shifting like a clamp does.
+ */
+export function oklchToHex({ l, c, h }: Oklch): string {
+  const lightness = Math.min(1, Math.max(0, l))
+  let chroma = Math.max(0, c)
+  if (!inGamut(oklabToLinearRgb(oklchToOklab({ l: lightness, c: chroma, h })))) {
+    let lo = 0
+    let hi = chroma
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2
+      if (inGamut(oklabToLinearRgb(oklchToOklab({ l: lightness, c: mid, h })))) lo = mid
+      else hi = mid
+    }
+    chroma = lo
+  }
+  return rgbToHex(...oklabToRgb(oklchToOklab({ l: lightness, c: chroma, h })))
 }
 
 export function oklabToOklch({ l, a, b }: Oklab): Oklch {

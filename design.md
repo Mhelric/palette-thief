@@ -22,7 +22,7 @@ Read this before designing or styling any screen. These rules decide what the UI
 | `text-faint` | `#939393` | Hints and footnotes. The lowest gray that still meets WCAG AA (4.5:1) on every surface |
 | `focus` | `#FFFFFF` | Focus ring / selected outline |
 
-A light theme can come later under the same neutral rule: `#F2F2F2`, not a warm "paper" white.
+The light theme (v1.1) follows the same neutral rule, never a warm "paper" white: `bg` `#F1F1F1`, `surface` `#FBFBFB`, `surface-2` `#E6E6E6`, `line` `#D2D2D2`, `text` `#161616`, `text-dim` `#474747`, `text-faint` `#616161` (4.5:1 or better on every surface), `focus` `#161616`. Marks drawn on the artwork (pins, the compare handle) stay white in both themes.
 
 ## Type
 - **UI:** Inter, 13px base for the tool. This is a dense workspace, not a landing page.

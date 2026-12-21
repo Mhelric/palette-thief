@@ -85,7 +85,7 @@ export function PalettePins({ swatches, active, onActive, onCopy }: PinsProps) {
             onMouseEnter={() => onActive(i)}
             onMouseLeave={() => onActive(null)}
             onClick={() => onCopy(s.hex)}
-            className={`glide absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-focus shadow-[0_1px_4px_rgba(0,0,0,0.5)] ${
+            className={`glide absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-mark shadow-[0_1px_4px_rgba(0,0,0,0.5)] ${
               isActive ? 'z-10 size-[26px] border-[3px]' : 'size-[18px] border-2'
             }`}
             style={{ left: `${s.position.x * 100}%`, top: `${s.position.y * 100}%`, backgroundColor: s.hex }}

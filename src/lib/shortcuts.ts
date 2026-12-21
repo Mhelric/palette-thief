@@ -8,6 +8,7 @@ export type ShortcutAction =
   | 'view-palette'
   | 'view-values'
   | 'view-temperature'
+  | 'view-vision'
   | 'open'
   | 'export'
   | 'background'
@@ -15,6 +16,8 @@ export type ShortcutAction =
   | 'more'
   | 'copy'
   | 'copy-all'
+  | 'save'
+  | 'library'
   | 'help'
 
 export interface Shortcut {
@@ -29,11 +32,14 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'view-palette', keys: ['1'], label: 'Palette view' },
   { action: 'view-values', keys: ['2'], label: 'Values view' },
   { action: 'view-temperature', keys: ['3'], label: 'Temperature view' },
+  { action: 'view-vision', keys: ['4'], label: 'Color-blind check' },
   { action: 'fewer', keys: ['['], label: 'Fewer colors' },
   { action: 'more', keys: [']'], label: 'More colors' },
   { action: 'background', keys: ['B'], label: 'Ignore background on/off' },
   { action: 'copy', keys: ['C'], label: 'Copy the highlighted color' },
   { action: 'copy-all', keys: ['Shift', 'C'], label: 'Copy all HEX codes' },
+  { action: 'save', keys: ['S'], label: 'Save the palette to your library' },
+  { action: 'library', keys: ['L'], label: 'Open your library' },
   { action: 'export', keys: ['E'], label: 'Export palette' },
   { action: 'open', keys: ['O'], label: 'Open another image' },
   { action: 'help', keys: ['?'], label: 'Show these shortcuts' },
@@ -44,6 +50,7 @@ const BY_KEY: Record<string, ShortcutAction> = {
   '1': 'view-palette',
   '2': 'view-values',
   '3': 'view-temperature',
+  '4': 'view-vision',
   '[': 'fewer',
   '-': 'fewer',
   ']': 'more',
@@ -52,7 +59,9 @@ const BY_KEY: Record<string, ShortcutAction> = {
   b: 'background',
   c: 'copy',
   e: 'export',
+  l: 'library',
   o: 'open',
+  s: 'save',
   '?': 'help',
 }
 
@@ -65,9 +74,11 @@ const BY_CODE: Record<string, ShortcutAction> = {
   Digit1: 'view-palette',
   Digit2: 'view-values',
   Digit3: 'view-temperature',
+  Digit4: 'view-vision',
   Numpad1: 'view-palette',
   Numpad2: 'view-values',
   Numpad3: 'view-temperature',
+  Numpad4: 'view-vision',
   BracketLeft: 'fewer',
   BracketRight: 'more',
   Minus: 'fewer',

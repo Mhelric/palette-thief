@@ -1,34 +1,43 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCopy } from '../app/useCopy.ts'
+import { useLibrary } from '../app/useLibrary.ts'
 import { useShortcuts } from '../app/useShortcuts.ts'
 import { MAX_UI_COLORS, MIN_UI_COLORS, type Studio as StudioApi } from '../app/useStudio.ts'
 import { useStudy } from '../app/useStudy.ts'
 import { REGION } from '../engine/study.ts'
+import { simulatePixels, type VisionType } from '../engine/vision.ts'
+import { paletteNameFrom } from '../export/formats.ts'
 import { shortName } from '../lib/format.ts'
+import { addPalette, libraryStore, newPalette, sameColors } from '../lib/library.ts'
+import { VISION_TYPES } from '../lib/visionTypes.ts'
 import { renderTemperature, renderValues } from '../lib/studyRender.ts'
 import { Button } from './Button.tsx'
 import { Canvas, PalettePins } from './Canvas.tsx'
 import { ExportDialog } from './ExportDialog.tsx'
 import { ShortcutsDialog } from './ShortcutsDialog.tsx'
-import { CloseIcon, DownloadIcon, ImageIcon } from './icons.tsx'
+import { CloseIcon, DownloadIcon, ImageIcon, LibraryIcon } from './icons.tsx'
 import { PalettePanel } from './PalettePanel.tsx'
 import { SplitOverlay } from './SplitOverlay.tsx'
 import { Tabs, type TabItem } from './Tabs.tsx'
 import { TemperaturePanel, type TemperatureFocus } from './TemperaturePanel.tsx'
+import { ThemeButton } from './ThemeButton.tsx'
 import { ValuesPanel, type BandSetting } from './ValuesPanel.tsx'
+import { VisionPanel } from './VisionPanel.tsx'
 
-type View = 'palette' | 'values' | 'temperature'
+type View = 'palette' | 'values' | 'temperature' | 'vision'
 
 const VIEWS: TabItem<View>[] = [
   { id: 'palette', label: 'Palette' },
   { id: 'values', label: 'Values' },
   { id: 'temperature', label: 'Temperature' },
+  { id: 'vision', label: 'Vision' },
 ]
 
 const HINTS: Record<View, string> = {
   palette: 'Hover a swatch to find it in the image. Click a swatch or pin to copy its HEX.',
   values: 'Drag across the image to compare the original with its values. Squint test, without the squinting.',
   temperature: 'Drag across the image to compare. Only the chosen temperature stays in color.',
+  vision: 'Drag across the image to compare normal vision with the chosen kind of color blindness.',
 }
 
 /**
@@ -37,14 +46,15 @@ const HINTS: Record<View, string> = {
  * inspector becomes a bottom sheet under the artwork, and only the sheet
  * scrolls, so the page itself never does.
  */
-export function Studio({ studio }: { studio: StudioApi }) {
+export function Studio({ studio, onLibrary }: { studio: StudioApi; onLibrary: () => void }) {
   const { state, openFile, close, setOptions, dismissError } = studio
   const image = state.image!
   const [view, setView] = useState<View>('palette')
   const [active, setActive] = useState<number | null>(null)
   const [bands, setBands] = useState<BandSetting>(3)
   const [focus, setFocus] = useState<TemperatureFocus>(REGION.WARM)
-  const [split, setSplit] = useState({ values: 50, temperature: 50 })
+  const [vision, setVision] = useState<VisionType>('deutan')
+  const [split, setSplit] = useState({ values: 50, temperature: 50, vision: 50 })
   const { copied, copy } = useCopy()
   const input = useRef<HTMLInputElement>(null)
   const swatches = state.result?.swatches ?? null
@@ -55,6 +65,20 @@ export function Studio({ studio }: { studio: StudioApi }) {
   const copyWithToast = async (text: string, key: string, label: string) => {
     if (await copy(text, key)) setToastText(label)
   }
+  const library = useLibrary()
+  const saved = !!swatches && library.some((p) => sameColors(p.colors, swatches))
+  const [saveToast, setSaveToast] = useState(0)
+  const save = () => {
+    if (!swatches) return
+    const ok = libraryStore.set((list) => addPalette(list, newPalette(paletteNameFrom(image.name), swatches)))
+    setToastText(ok ? 'Saved to your library' : "Couldn't save: this browser is blocking storage")
+    setSaveToast(Date.now())
+  }
+  useEffect(() => {
+    if (!saveToast) return
+    const t = setTimeout(() => setSaveToast(0), 1600)
+    return () => clearTimeout(t)
+  }, [saveToast])
 
   useShortcuts((action) => {
     switch (action) {
@@ -64,6 +88,12 @@ export function Studio({ studio }: { studio: StudioApi }) {
         return setView('values')
       case 'view-temperature':
         return setView('temperature')
+      case 'view-vision':
+        return setView('vision')
+      case 'save':
+        return save()
+      case 'library':
+        return onLibrary()
       case 'open':
         return input.current?.click()
       case 'export':
@@ -78,7 +108,10 @@ export function Studio({ studio }: { studio: StudioApi }) {
         return colors !== state.options.colors && setOptions({ colors })
       }
       case 'copy': {
-        const swatch = swatches?.[active ?? 0]
+        // A focused row wins over one the mouse happens to rest on.
+        const rows = Array.from(document.querySelectorAll('aside button[data-row]'))
+        const focused = rows.indexOf(document.activeElement as Element)
+        const swatch = swatches?.[focused >= 0 ? focused : (active ?? 0)]
         return swatch && void copyWithToast(swatch.hex, swatch.hex, `Copied ${swatch.hex}`)
       }
       case 'copy-all':
@@ -97,6 +130,7 @@ export function Studio({ studio }: { studio: StudioApi }) {
     () => (study && view === 'temperature' ? renderTemperature(study.pixels, study.lightness, study.regions, focus) : null),
     [study, view, focus],
   )
+  const visionRgba = useMemo(() => (study && view === 'vision' ? simulatePixels(vision, study.pixels) : null), [study, view, vision])
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -124,6 +158,13 @@ export function Studio({ studio }: { studio: StudioApi }) {
           className="order-last basis-full sm:order-none sm:basis-auto"
         />
         <span className="hidden flex-1 sm:block" />
+        <span className="flex items-center gap-1">
+          <Button variant="quiet" onClick={onLibrary} aria-label="Your library" title="Your library (L)">
+            <LibraryIcon size={15} />
+            <span className="hidden xl:inline">Library</span>
+          </Button>
+          <ThemeButton />
+        </span>
         <Button onClick={() => input.current?.click()} disabled={state.opening} aria-label="Open a new image">
           <ImageIcon size={14} />
           <span className="hidden md:inline">New image</span>
@@ -178,12 +219,22 @@ export function Studio({ studio }: { studio: StudioApi }) {
                 label="temperature map"
               />
             )}
+            {view === 'vision' && study && visionRgba && (
+              <SplitOverlay
+                rgba={visionRgba}
+                width={study.width}
+                height={study.height}
+                split={split.vision}
+                onSplit={(v) => setSplit((s) => ({ ...s, vision: v }))}
+                label={`${VISION_TYPES.find((t) => t.id === vision)!.label.toLowerCase()} view`}
+              />
+            )}
           </Canvas>
         </div>
 
         <aside
           aria-label="Inspector"
-          className="scroll-quiet max-h-[58%] shrink-0 overflow-y-auto rounded-t-sheet border-t border-line bg-surface wide:max-h-none wide:rounded-none wide:border-t-0 wide:border-l"
+          className="scroll-quiet relative max-h-[58%] shrink-0 overflow-y-auto rounded-t-sheet border-t border-line bg-surface wide:max-h-none wide:rounded-none wide:border-t-0 wide:border-l"
         >
           {state.error && (
             <p role="alert" className="flex items-start gap-2 border-b border-line p-inset text-danger">
@@ -206,6 +257,18 @@ export function Studio({ studio }: { studio: StudioApi }) {
               onOptions={setOptions}
               onActive={setActive}
               onCopy={(hex) => void copyWithToast(hex, hex, `Copied ${hex}`)}
+              saved={saved}
+              onSave={save}
+            />
+          )}
+          {view === 'vision' && (
+            <VisionPanel
+              swatches={swatches}
+              type={vision}
+              onType={setVision}
+              onCopy={(hex) => void copyWithToast(hex, hex, `Copied ${hex}`)}
+              study={study}
+              loading={loading}
             />
           )}
           {view === 'values' && (
@@ -238,7 +301,7 @@ export function Studio({ studio }: { studio: StudioApi }) {
       {/* Copy feedback, so keyboard copies (C, Shift+C) are confirmed too. */}
       <p
         role="status"
-        data-show={copied !== null}
+        data-show={copied !== null || saveToast > 0}
         className="toast pointer-events-none fixed bottom-[clamp(12px,3vh,28px)] left-1/2 z-10 -translate-x-1/2 rounded-control border border-line bg-surface-2 px-3 py-1.5 font-mono shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]"
       >
         {toastText}

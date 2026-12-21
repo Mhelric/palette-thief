@@ -50,10 +50,10 @@ Drop in a painting, illustration or film still. Palette Thief pulls out its colo
 7. **Share card:** a 1080×1350 PNG (Instagram portrait size) with the image, palette and key stats, ready to post.
 8. **Works offline and can be installed** (PWA).
 
-### v1.1: Right after launch
-- **Library:** recent palettes saved on the device, with rename, delete and re-export. Palettes only; images are not stored.
-- **Harmony suggestions:** concrete nudges such as "push this accent 15° warmer to complete the complementary pair", with a live preview swatch.
-- **Color-blind check:** simulate how the palette reads with protanopia, deuteranopia or tritanopia.
+### v1.1: Right after launch *(shipped December 2026)*
+- **Library:** recent palettes saved on the device, with rename, delete and re-export. Palettes only; images are not stored. *(Shipped with localStorage instead of IndexedDB, as a list rather than a grid.)*
+- **Harmony suggestions:** concrete nudges such as "push this accent 15° warmer to complete the complementary pair", with a live preview swatch. *(Shipped as colors that complete each scheme around the lead hue, previewed on the wheel.)*
+- **Color-blind check:** simulate how the palette reads with protanopia, deuteranopia or tritanopia. *(Shipped as the Vision view, for the image too.)*
 - **Light theme.**
 
 ### v2: Stretch goals (each one becomes its own case-study section)
@@ -97,7 +97,7 @@ Drop in a painting, illustration or film still. Palette Thief pulls out its colo
 | Color math | `culori` (OKLab/OKLCH conversions) + our own k-means++ | The clustering is the code you want to show, so we write it ourselves |
 | Exports | JSZip (Procreate), a hand-written binary writer (`.ase`), plain text (`.gpl`, CSS) | |
 | Offline/install | `vite-plugin-pwa` (Workbox) | |
-| Local storage | IndexedDB via `idb-keyval` | Saved palettes (v1.1) |
+| Local storage | localStorage (palettes are tiny) | Saved palettes (v1.1) |
 | Testing | Vitest for the color math and file formats; Playwright for drop → analyze → export | The export files will be checked against real Procreate/Photoshop imports |
 | Hosting | Vercel (static) | |
 
@@ -174,7 +174,7 @@ Familiar patterns, used on purpose:
 
 ## 10. Open questions for you
 1. **Name:** keep "Palette Thief" (see the Color Thief note), or pick another?
-2. **Analytics:** none at all, or cookieless Vercel Analytics so you have usage numbers for the case study?
-3. **Sample images:** use your own artwork (it doubles as promotion for Meru) or public-domain paintings?
-4. **Theme:** dark only for v1, or dark + light from the start?
+2. **Analytics:** none at all, or cookieless Vercel Analytics so you have usage numbers for the case study? *(Decided: Vercel Web Analytics, page views only.)*
+3. **Sample images:** use your own artwork (it doubles as promotion for Meru) or public-domain paintings? *(Decided: Meru's own drawings.)*
+4. **Theme:** dark only for v1, or dark + light from the start? *(Light theme added in v1.1.)*
 5. **iPad:** is Procreate export a must-have for v1 (as planned), or can it move to v1.1?

@@ -1,11 +1,13 @@
 import type { Swatch } from '../engine/palette.ts'
-import type { HarmonyResult } from '../engine/harmony.ts'
+import type { HarmonyResult, SuggestedColor } from '../engine/harmony.ts'
 
 interface Props {
   harmony: HarmonyResult
   swatches: Swatch[]
   active: number | null
   onActive: (index: number | null) => void
+  /** Suggested colors to show as dashed dots, at the lead color's distance from the center. */
+  preview?: { colors: SuggestedColor[]; chroma: number } | null
 }
 
 const SIZE = 160
@@ -33,7 +35,7 @@ function sectorPath(center: number, half: number) {
  * Angle is hue, distance from the center is chroma, dot size is share.
  * Neutrals cluster in the middle.
  */
-export function HarmonyWheel({ harmony, swatches, active, onActive }: Props) {
+export function HarmonyWheel({ harmony, swatches, active, onActive, preview }: Props) {
   const neutrals = harmony.points.filter((p) => p.angle === null)
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="h-auto w-full" role="img" aria-label={`Color wheel. ${harmony.title}. ${harmony.reason}`}>
@@ -91,6 +93,23 @@ export function HarmonyWheel({ harmony, swatches, active, onActive }: Props) {
           >
             <title>{swatch.hex}</title>
           </circle>
+        )
+      })}
+      {preview?.colors.map((c) => {
+        const pos = at(c.angle, Math.sqrt(Math.min(1, preview.chroma / CHROMA_RIM)) * R)
+        return (
+          <circle
+            key={`${c.angle}-${c.hex}`}
+            cx={pos.x}
+            cy={pos.y}
+            r={7}
+            fill={c.hex}
+            stroke="var(--color-focus)"
+            strokeWidth={1.5}
+            strokeDasharray="2.5 2"
+            className="animate-pop"
+            style={{ transformOrigin: `${pos.x}px ${pos.y}px`, transformBox: 'view-box' }}
+          />
         )
       })}
     </svg>
